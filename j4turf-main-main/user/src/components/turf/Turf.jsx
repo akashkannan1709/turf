@@ -1,24 +1,10 @@
-import { useState } from "react";
 import TurfCard from "./TurfCard.jsx";
 import TurfCardSkeleton from "../ui/TurfCardSkeleton.jsx";
 import useTurfData from "../../hooks/useTurfData.jsx";
-import SearchTurf from "../search/SearchTurf.jsx";
 
 const Turf = () => {
   const { turfs, loading, error } = useTurfData();
-  const [filteredTurfs, setFilteredTurfs] = useState(turfs);
-
-  const handleSearch = (searchTerm) => {
-    const filtered = turfs.filter(
-      (turf) =>
-        turf.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        turf.sportTypes.some((sport) =>
-          sport.toLowerCase().includes(searchTerm.toLowerCase())
-        ) ||
-        turf.location.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setFilteredTurfs(filtered);
-  };
+  const primaryTurf = turfs[0];
 
   if (error) {
     return <div>Error: {error.message}</div>;
@@ -26,16 +12,16 @@ const Turf = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 ">
-      <h1 className="text-3xl font-bold text-center mb-8">Discover Turfs</h1>
-      <SearchTurf onSearch={handleSearch} />
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <h1 className="text-3xl font-bold text-center mb-3">Our Turf</h1>
+      <p className="mb-8 text-center text-sm text-gray-500">
+        One venue. One booking flow. No marketplace browsing.
+      </p>
+      <div className="grid grid-cols-1 max-w-2xl mx-auto gap-6">
         {loading
-          ? Array.from({ length: 3 }).map((_, index) => (
+          ? Array.from({ length: 1 }).map((_, index) => (
               <TurfCardSkeleton key={`skeleton-${index}`} />
             ))
-          : (filteredTurfs.length > 0 ? filteredTurfs : turfs).map((turf) => (
-              <TurfCard key={turf._id} turf={turf} />
-            ))}
+          : primaryTurf && <TurfCard key={primaryTurf._id} turf={primaryTurf} />}
       </div>
     </div>
   );

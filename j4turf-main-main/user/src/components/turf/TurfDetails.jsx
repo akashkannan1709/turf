@@ -51,6 +51,9 @@ const TurfDetails = () => {
       navigate(`/login`);
     }
   };
+  const sportTypes = turf.sportTypes.map((sport) =>
+    sport?.toLowerCase() === "tennis" ? "Volleyball" : sport
+  );
 
   return (
     <div className="container mx-auto px-4 py-8 mt-10">
@@ -77,7 +80,7 @@ const TurfDetails = () => {
             <InfoItem
               icon={<Activity />}
               label="Sports"
-              value={turf.sportTypes.join(", ")}
+              value={sportTypes.join(", ")}
             />
             <InfoItem
               icon={<Clock />}

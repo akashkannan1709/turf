@@ -7,7 +7,12 @@ import { Camera, Clock, DollarSign, MapPin, Tag, X, Info } from 'lucide-react';
 import useEditTurfForm from "@hooks/owner/useEditTurfForm";
 
 const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
-  const [sportTypes, setSportTypes] = useState(turf.sportTypes || []);
+  const normalizeSportType = (sport) =>
+    sport?.trim().toLowerCase() === "tennis" ? "Volleyball" : sport?.trim();
+
+  const [sportTypes, setSportTypes] = useState(
+    (turf.sportTypes || []).map(normalizeSportType)
+  );
   const [newSportType, setNewSportType] = useState("");
   const [imagePreview, setImagePreview] = useState(turf.image || null);
   const [activeTab, setActiveTab] = useState("basic");
@@ -16,8 +21,10 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
   const openTime = watch("openTime");
 
   const addSportType = () => {
-    if (newSportType.trim() && !sportTypes.includes(newSportType.trim())) {
-      setSportTypes([...sportTypes, newSportType.trim()]);
+    const sportType = normalizeSportType(newSportType);
+
+    if (sportType && !sportTypes.includes(sportType)) {
+      setSportTypes([...sportTypes, sportType]);
       setNewSportType("");
     }
   };

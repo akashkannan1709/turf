@@ -2,6 +2,9 @@ import React from "react";
 import { Edit2, Trash2, Clock, MapPin, Tag, Star } from "lucide-react";
 
 const TurfCard = ({ turf, onEdit }) => {
+  const getSportLabel = (sport) =>
+    sport?.toLowerCase() === "tennis" ? "Volleyball" : sport;
+
   return (
     <div className="card bg-base-100 shadow-xl h-full">
       <figure className="px-4 pt-4">
@@ -39,7 +42,7 @@ const TurfCard = ({ turf, onEdit }) => {
         <div className="flex flex-wrap gap-2">
           {turf.sportTypes.map((sport, index) => (
             <div key={index} className="badge badge-accent mt-2">
-              {sport}
+              {getSportLabel(sport)}
             </div>
           ))}
         </div>

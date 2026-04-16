@@ -1,11 +1,10 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import Root from "./layouts/Root";
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import SignUp from "./pages/auth/SignUp";
 import Turf from "./components/turf/Turf";
 import TurfDetails from "./components/turf/TurfDetails";
-import BecomeOwner from "./features/becomeOwner/BecomeOwner";
 import ProtectedLayout from "./layouts/ProtectedLayout";
 import Reservation from "./components/Reservation";
 import TurfBookingHistory from "./components/turf/TurfBookingHistory";
@@ -64,7 +63,7 @@ const router = createBrowserRouter([
       },
       {
         path: "become-owner",
-        element: <BecomeOwner />,
+        element: <Navigate to="/auth/profile" replace />,
       },
       {
         path: "booking-history",

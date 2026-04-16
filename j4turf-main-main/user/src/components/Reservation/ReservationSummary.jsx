@@ -11,6 +11,9 @@ const ReservationSummary = ({
   pricing,
   selectedSport,
 }) => {
+  const sportLabel =
+    selectedSport?.toLowerCase() === "tennis" ? "Volleyball" : selectedSport;
+
   // Calculate total price
   let totalPrice = 0;
   
@@ -51,8 +54,8 @@ const ReservationSummary = ({
     <div className="mt-6 p-4 bg-base-200 rounded-lg">
       <h3 className="text-lg font-semibold mb-2">Your Reservation</h3>
       <p>Date: {format(selectedDate, "dd-MM-yyyy")}</p>
-      {selectedSport && (
-        <p>Sport: {selectedSport}</p>
+      {sportLabel && (
+        <p>Sport: {sportLabel}</p>
       )}
       <p>
         Time: {selectedStartTime} to {selectedEndTime}

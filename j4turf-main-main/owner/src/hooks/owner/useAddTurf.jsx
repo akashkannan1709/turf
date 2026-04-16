@@ -83,8 +83,13 @@ export default function useAddTurf() {
   }, [sportTypes, setValue]);
 
   const addSportType = () => {
-    if (newSportType && !sportTypes.includes(newSportType)) {
-      setSportTypes([...sportTypes, newSportType]);
+    const sportType =
+      newSportType.trim().toLowerCase() === "tennis"
+        ? "Volleyball"
+        : newSportType.trim();
+
+    if (sportType && !sportTypes.includes(sportType)) {
+      setSportTypes([...sportTypes, sportType]);
       setNewSportType("");
     }
   };

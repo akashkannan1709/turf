@@ -13,10 +13,11 @@ const Home = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
   const { turfs, loading } = useTurfData();
   const slides = [ banner1, banner2, banner3];
+  const primaryTurf = turfs[0];
 
 
   return (
-    <div className="min-h-screen bg-base-100 text-base-content mt-10">
+    <div className="min-h-screen bg-base-100 text-base-content">
       <div className="hero min-h-[70vh] bg-base-200">
         <div className="hero-content flex-col lg:flex-row-reverse">
           <div className="w-full lg:w-[100%]">
@@ -25,36 +26,35 @@ const Home = () => {
           <div className="w-full lg:w-1/2 animate-zoom-in">
             <h1 className="text-5xl font-bold text-center ">"Play Smart and Book Easy."</h1>
             <p className="py-6 text-center">
-              Play your game at J4 Turf, Pamban Premium artificial turf with top facilities Book your slot anytime, hassle-free
+              Play at J4 Turf, Pamban. A premium single-venue booking experience with one clear path from discovery to reservation.
             </p>
-            {/* <Link
-              to={isLoggedIn ? "/auth/turfs" : "/signup"}
-              className="btn btn-accent"
-            >
-              Get Started
-            </Link> */}
+            <div className="flex justify-center">
+              <Link
+                to={
+                  primaryTurf
+                    ? isLoggedIn
+                      ? `/auth/turf/${primaryTurf._id}`
+                      : `/turf/${primaryTurf._id}`
+                    : isLoggedIn
+                      ? "/auth/profile"
+                      : "/signup"
+                }
+                className="btn border-none bg-primary text-white hover:bg-primary-focus"
+              >
+                Book Your Slot
+              </Link>
+            </div>
           </div>
         </div>
       </div>
       <div className="container mx-auto  p-4 animate-slide-in-left">
-        {/* <h2 className="text-3xl font-bold mb-6">Featured Turfs</h2> */}
         <div className="grid grid-cols-1">
           {loading
-            ? Array.from({ length: 3 }).map((_, index) => (
+            ? Array.from({ length: 1 }).map((_, index) => (
                 <TurfCardSkeleton key={`skeleton-${index}`} />
               ))
-            : turfs
-                .slice(0, 3)
-                .map((turf) => <TurfCard key={turf._id} turf={turf} />)}
+            : primaryTurf && <TurfCard key={primaryTurf._id} turf={primaryTurf} />}
         </div>
-        {/* <div className="text-center mt-8">
-          <Link
-            to={isLoggedIn ? "/auth/turfs" : "/turfs"}
-            className="btn btn-primary"
-          >
-            View More Turfs
-          </Link>
-        </div> */}
       </div>
       <Footer />
     </div>

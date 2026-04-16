@@ -94,7 +94,7 @@ const router = createBrowserRouter([
     ),
     children: [
       { path: "", element: <OwnerDashboard /> },
-      { path: "add-turf", element: <AddTurf /> },
+      { path: "add-turf", element: <Navigate to="/owner/turfs" replace /> },
       { path: "turfs", element: <TurfManagement /> },
       { path: "reviews", element: <Navigate to="/owner" replace /> },
       { path: "bookings", element: <OwnerBookings /> },
