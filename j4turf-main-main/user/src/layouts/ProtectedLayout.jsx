@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import AuthNavbar from "../components/auth/AuthNavbar";
+import Footer from "../components/layout/Footer";
 import {useSelector} from "react-redux"
 
  
@@ -13,9 +14,10 @@ export default function ProtectedLayout() {
   return (
     <div className="flex flex-col min-h-screen ">
       <AuthNavbar />
-      <main className="flex-grow pt-16 ">
+      <main className="flex-grow pt-16 pb-24 md:pb-0">
         <Outlet />
       </main>
+      <Footer />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import ThemeSwitcher from "../common/ThemeSwitcher";
 
 const Navbar = () => {
   return (
-    <div className="navbar bg-base-100 fixed top-0 z-50 shadow-md animate-slide-in-top">
+    <div className="navbar app-glass-header fixed left-0 right-0 top-0 z-50 min-h-16 px-4 md:px-6 animate-slide-in-top">
       <div className="navbar-start">
         {/* <div className="dropdown">
           <label tabIndex={0} className="btn btn-ghost lg:hidden">
@@ -34,7 +34,7 @@ const Navbar = () => {
             </li> */}
           {/* </ul>
         </div> */}
-        <Link to="/auth" className="btn btn-ghost normal-case text-xl flex items-center gap-2 h-auto">
+        <Link to="/auth" className="btn btn-ghost normal-case flex items-center gap-2 h-auto px-1 text-[1.35rem] font-extrabold tracking-[0.01em] text-slate-800 hover:bg-white/20">
           <img
             src="/logo.png"
             alt="Arena"
@@ -46,16 +46,16 @@ const Navbar = () => {
       <div className="navbar-center hidden lg:flex">
         <ul className="menu menu-horizontal px-1">
           <li>
-            <Link to="/" className="text-xl font-bold">Home</Link>
+            <Link to="/" className="text-base font-semibold text-base-content/80 hover:bg-white/20">Home</Link>
           </li>
           {/* <li>
             <Link to="/turfs">Turfs</Link>
           </li> */}
         </ul>
       </div>
-      <div className="navbar-end">
+      <div className="navbar-end gap-2">
         <ThemeSwitcher />
-        <Link to="/login" className="btn btn-ghost">
+        <Link to="/login" className="btn btn-sm border-none bg-primary text-white hover:bg-primary-focus">
           Login
         </Link>
       </div>

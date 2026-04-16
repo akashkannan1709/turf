@@ -1,8 +1,7 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
 import { logout } from "../../redux/slices/authSlice.js";
 import { useDispatch } from "react-redux";
-import { Home, Calendar, User } from "lucide-react";
 
 export default function AuthNavbar() {
   const dispatch = useDispatch();
@@ -13,7 +12,7 @@ export default function AuthNavbar() {
   };
   return (
     <>
-      <div className="navbar bg-base-100 fixed top-0 z-50 shadow-md">
+      <div className="navbar app-glass-header fixed left-0 right-0 top-0 z-50 min-h-16 px-4 md:px-6">
         <div className="navbar-start">
           {/* <div className="dropdown">
             <label tabIndex={0} className="btn btn-ghost lg:hidden">
@@ -55,7 +54,7 @@ export default function AuthNavbar() {
               </li> */}
             {/* </ul>
           </div> */}
-          <Link to="/auth" className="btn btn-ghost normal-case text-xl flex items-center gap-2 h-auto">
+          <Link to="/auth" className="btn btn-ghost normal-case flex items-center gap-2 h-auto px-1 text-[1.35rem] font-extrabold tracking-[0.01em] text-slate-800 hover:bg-white/20">
             <img
               src="/logo.png"
               alt="Arena"
@@ -67,13 +66,13 @@ export default function AuthNavbar() {
         <div className="navbar-center hidden lg:flex">
           <ul className="menu menu-horizontal px-1">
             <li>
-              <Link to="/auth" className="text-xl font-bold">Home</Link>
+              <Link to="/auth" className="text-base font-semibold text-base-content/80 hover:bg-white/20">Home</Link>
             </li>
             {/* <li>
               <Link to="/auth/turfs">Turfs</Link>
             </li> */}
             <li>
-              <Link to="/auth/booking-history" className="text-xl font-bold">My Bookings</Link>
+              <Link to="/auth/booking-history" className="text-base font-semibold text-base-content/80 hover:bg-white/20">My Bookings</Link>
             </li>
             {/* <li>
               <NavLink
@@ -85,38 +84,12 @@ export default function AuthNavbar() {
             </li> */}
           </ul>
         </div>
-        <div className="navbar-end">
+        <div className="navbar-end gap-2">
           <ThemeSwitcher />
-          <button className="btn btn-ghost" onClick={handleLogout}>
+          <button className="btn btn-sm border-none bg-primary text-white hover:bg-primary-focus" onClick={handleLogout}>
             Logout
           </button>
         </div>
-      </div>
-
-      {/* Bottom Navigation for Mobile */}
-      <div className="btm-nav lg:hidden z-[99] bg-base-100 border-t border-base-200 fixed bottom-0 left-0 w-full">
-        <NavLink 
-          to="/auth" 
-          end 
-          className={({ isActive }) => (isActive ? "active text-primary" : "text-base-content")}
-        >
-          <Home size={20} />
-          <span className="btm-nav-label text-xs mt-1">Home</span>
-        </NavLink>
-        <NavLink 
-          to="/auth/booking-history" 
-          className={({ isActive }) => (isActive ? "active text-primary" : "text-base-content")}
-        >
-          <Calendar size={20} />
-          <span className="btm-nav-label text-xs mt-1">My Bookings</span>
-        </NavLink>
-        <NavLink 
-          to="/auth/profile" 
-          className={({ isActive }) => (isActive ? "active text-primary" : "text-base-content")}
-        >
-          <User size={20} />
-          <span className="btm-nav-label text-xs mt-1">Profile</span>
-        </NavLink>
       </div>
     </>
   );

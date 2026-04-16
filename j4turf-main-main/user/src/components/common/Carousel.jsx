@@ -13,7 +13,7 @@ const Carousel = ({slides}) => {
   };
 
   return (
-    <div className="relative w-full h-[500px] overflow-hidden">
+    <div className="relative h-[420px] w-full max-w-full overflow-hidden rounded-[24px] sm:h-[460px] md:h-[500px]">
       {slides.map((slide, index) => (
         <div
           key={index}
