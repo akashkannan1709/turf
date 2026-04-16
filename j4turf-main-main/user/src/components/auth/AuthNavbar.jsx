@@ -12,7 +12,7 @@ export default function AuthNavbar() {
   };
   return (
     <>
-      <div className="navbar app-glass-header fixed left-0 right-0 top-0 z-50 min-h-16 px-4 md:px-6">
+      <div className="navbar app-glass-header fixed left-0 right-0 top-0 z-50 min-h-[4.5rem] px-4 md:px-6">
         <div className="navbar-start">
           {/* <div className="dropdown">
             <label tabIndex={0} className="btn btn-ghost lg:hidden">
@@ -54,11 +54,11 @@ export default function AuthNavbar() {
               </li> */}
             {/* </ul>
           </div> */}
-          <Link to="/auth" className="btn btn-ghost normal-case flex items-center gap-2 h-auto px-1 text-[1.35rem] font-extrabold tracking-[0.01em] text-slate-800 hover:bg-white/20">
+          <Link to="/auth" className="btn btn-ghost normal-case flex items-center gap-2 h-auto px-1 text-[1.45rem] font-extrabold tracking-[0.01em] text-slate-800 hover:bg-white/20">
             <img
               src="/logo.png"
               alt="Arena"
-              className="h-10 w-10 mask mask-squircle"
+              className="h-11 w-11 mask mask-squircle"
             />
             Arena
           </Link>

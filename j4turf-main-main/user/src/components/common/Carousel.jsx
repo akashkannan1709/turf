@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const Carousel = ({slides}) => {
   const [currentSlide, setCurrentSlide] = useState(0);
-
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -12,8 +11,20 @@ const Carousel = ({slides}) => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
+  useEffect(() => {
+    if (slides.length <= 1) {
+      return undefined;
+    }
+
+    const intervalId = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 8000);
+
+    return () => clearInterval(intervalId);
+  }, [slides.length]);
+
   return (
-    <div className="relative h-[420px] w-full max-w-full overflow-hidden rounded-[24px] sm:h-[460px] md:h-[500px]">
+    <div className="relative aspect-[3/2] w-full max-w-full overflow-hidden rounded-[24px] bg-black sm:h-[460px] sm:aspect-auto md:h-[500px]">
       {slides.map((slide, index) => (
         <div
           key={index}
@@ -23,7 +34,7 @@ const Carousel = ({slides}) => {
         >
           <img
             src={slide}
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover object-center"
             alt={`Turf ${index + 1}`}
           />
         </div>

@@ -14,7 +14,7 @@ export default function ProtectedLayout() {
   return (
     <div className="flex flex-col min-h-screen ">
       <AuthNavbar />
-      <main className="flex-grow pt-16 pb-24 md:pb-0">
+      <main className="flex-grow pt-[4.5rem] pb-24 md:pb-0">
         <Outlet />
       </main>
       <Footer />

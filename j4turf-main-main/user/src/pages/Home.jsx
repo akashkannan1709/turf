@@ -4,8 +4,8 @@ import useTurfData from "../hooks/useTurfData";
 import TurfCard from "../components/turf/TurfCard";
 import TurfCardSkeleton from "../components/ui/TurfCardSkeleton";
 import { useSelector } from "react-redux";
-import banner1 from "/banner-1.jpeg"
-import banner2 from "/banner-2.jpeg"
+import banner1 from "/banner-1.png"
+import banner2 from "/banner-2.png"
 import banner3 from "/banner-3.png"
  
 const Home = () => {
@@ -27,7 +27,7 @@ const Home = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-base-100 text-base-content">
-      <div className="hero min-h-[74vh] max-w-full overflow-hidden px-4 pt-4 md:px-6">
+      <div className="hero min-h-[74vh] max-w-full overflow-hidden px-4 pt-0 md:px-6">
         <div className="hero-content w-full max-w-full flex-col gap-6 overflow-hidden px-0 lg:flex-row-reverse lg:items-center lg:gap-10">
           <div className="w-full max-w-full lg:w-[56%]">
             <Carousel slides={slides} />
