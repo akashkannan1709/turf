@@ -18,14 +18,14 @@ const AdminSidebar = ({ isOpen, toggleSidebar, className }) => {
 
   const navItems = [
     { to: "/admin", label: "Dashboard", icon: Home },
-    {
-      label: "Owner Requests",
-      icon: UserPlus,
-      subItems: [
-        { to: "/admin/owner-requests/new", label: "New Requests" },
-        { to: "/admin/owner-requests/rejected", label: "Rejected Requests" },
-      ],
-    },
+    // {
+    //   label: "Owner Requests",
+    //   icon: UserPlus,
+    //   subItems: [
+    //     { to: "/admin/owner-requests/new", label: "New Requests" },
+    //     { to: "/admin/owner-requests/rejected", label: "Rejected Requests" },
+    //   ],
+    // },
     { to: "/admin/users", label: "Users", icon: Users },
     { to: "/admin/owners", label: "Owners", icon: Building },
     { to: "/admin/turfs", label: "Turfs", icon: MapPin },

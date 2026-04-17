@@ -73,18 +73,6 @@ const AdminDashboard = () => {
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
           <StatCard
-            title="Pending Requests"
-            value={data.pendingRequests}
-            icon={UserPlus}
-            className="bg-warning text-warning-content"
-          />
-          <StatCard
-            title="Rejected Requests"
-            value={data.rejectedRequests}
-            icon={UserX}
-            className="bg-error text-error-content"
-          />
-          <StatCard
             title="Total Revenue"
             value={totalRevenue}
             icon={TrendingUp}
