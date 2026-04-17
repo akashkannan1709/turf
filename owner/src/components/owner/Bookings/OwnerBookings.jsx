@@ -84,7 +84,6 @@ const OwnerBookings = () => {
   }, [bookings, searchTerm]);
 
   const handleCancelBooking = async (bookingId) => {
-    if (!window.confirm("Are you sure?")) return;
     try {
       setDeletingId(bookingId);
       const booking = bookings.find((b) => b.id === bookingId);
@@ -187,7 +186,11 @@ const OwnerBookings = () => {
                     className="btn btn-error btn-xs btn-outline"
                     disabled={deletingId === booking.id}
                    >
-                    {deletingId === booking.id ? "..." : "Cancel"}
+                    {deletingId === booking.id ? (
+                      <span className="loading loading-spinner loading-xs"></span>
+                    ) : (
+                      "Cancel"
+                    )}
                    </button>
                 </div>
               </div>
@@ -258,8 +261,14 @@ const OwnerBookings = () => {
                     <button 
                       onClick={() => handleCancelBooking(booking.id)}
                       className="btn btn-ghost btn-sm text-error"
+                      disabled={deletingId === booking.id}
+                      title="Cancel booking"
                     >
-                      <Trash2 size={16} />
+                      {deletingId === booking.id ? (
+                        <span className="loading loading-spinner loading-xs"></span>
+                      ) : (
+                        <Trash2 size={20} />
+                      )}
                     </button>
                   </td>
                 </tr>

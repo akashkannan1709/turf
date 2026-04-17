@@ -32,7 +32,7 @@ const OwnerDashboard = () => {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h1 className="text-3xl font-bold text-base-content">Welcome back, Owner</h1>
-        <Link to="/owner/offline-bookings" className="btn bg-green-500 gap-2">
+        <Link to="/owner/offline-bookings" className="btn rounded-full border-none bg-primary px-7 text-white shadow-lg shadow-emerald-200 hover:bg-primary-focus">
           <PlusCircle size={18} /> Manual Booking
         </Link>
       </div>
