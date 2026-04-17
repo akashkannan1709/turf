@@ -32,9 +32,9 @@ const OwnerDashboard = () => {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h1 className="text-3xl font-bold text-base-content">Welcome back, Owner</h1>
-        <div className="badge badge-primary badge-outline gap-2 p-4">
-          <TrendingUp size={16} /> Dashboard Live
-        </div>
+        <Link to="/owner/offline-bookings" className="btn bg-green-500 gap-2">
+          <PlusCircle size={18} /> Manual Booking
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
