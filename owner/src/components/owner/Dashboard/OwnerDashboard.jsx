@@ -40,19 +40,19 @@ const OwnerDashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard title="Total Bookings" value={totalBookings} icon="📅" trend="+5% this week" />
         <StatCard title="Revenue" value={totalRevenue} icon="💰" prefix="₹" trend="+12% total" />
-        <StatCard title="Active Turfs" value={bookingsPerTurf.length} icon="🏟️" />
+        {/* <StatCard title="Active Turfs" value={bookingsPerTurf.length} icon="🏟️" /> */}
         <StatCard title="Avg. Monthly" value={totalRevenue / 12} icon="📈" prefix="₹" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1 space-y-4">
           <h2 className="text-xl font-bold mb-2">Quick Actions</h2>
-          <QuickAction to="/owner/add-turf" label="Add New Turf" icon={PlusCircle} color="border-primary" />
+          {/* <QuickAction to="/owner/add-turf" label="Add New Turf" icon={PlusCircle} color="border-primary" /> */}
           <QuickAction to="/owner/offline-bookings" label="New Offline Booking" icon={Users} color="border-secondary" />
           <QuickAction to="/owner/bookings" label="View All Bookings" icon={Calendar} color="border-accent" />
         </div>
 
-        <div className="lg:col-span-2 bg-base-100 p-6 rounded-2xl shadow-sm border border-base-300">
+        {/* <div className="lg:col-span-2 bg-base-100 p-6 rounded-2xl shadow-sm border border-base-300">
           <h2 className="text-xl font-bold mb-6">Revenue Trend</h2>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={revenueChartData}>
@@ -65,7 +65,7 @@ const OwnerDashboard = () => {
               <Line type="monotone" dataKey="revenue" stroke="hsl(var(--p))" strokeWidth={3} dot={{ r: 4, fill: 'hsl(var(--p))' }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>
-        </div>
+        </div> */}
       </div>
     </div>
   );
