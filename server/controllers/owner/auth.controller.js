@@ -3,65 +3,19 @@ import chalk from "chalk";
 import { generateOwnerToken } from "../../utils/generateJwtToken.js";
 import Owner from "../../models/owner.model.js";
 import { validationResult } from "express-validator";
-import OwnerRequest from "../../models/ownerRequest.model.js";
-
-//  owner request controller when admin approves the owner, the owner can register and login
-
-export const ownerRequest = async (req, res) => {
-  const { name, email, phone } = req.body;
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ success: false, message: errors.array() });
-  }
-  try {
-    const ownerRequest = await OwnerRequest.findOne({ email });
-    if (ownerRequest) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Owner request already exists" });
-    }
-    const newOwnerRequest = new OwnerRequest({
-      name,
-      email,
-      phone,
-    });
-    await newOwnerRequest.save();
-    return res
-      .status(201)
-      .json({ success: true, message: "Owner request created successfully" });
-  } catch (err) {
-    console.log(chalk.red(err.message));
-    return res.status(400).json({ success: false, message: err.message });
-  }
-};
 
 export const registerOwner = async (req, res) => {
   const { name, email, phone, password } = req.body;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).json({ success: false, message: errors.array() });
+    return res.status(400).json({ 
+      success: false, 
+      message: errors.array()[0].msg || "Invalid input data",
+      errors: errors.array() 
+    });
   }
 
   try {
-    const ownerRequest = await OwnerRequest.findOne({ email });
-
-    if (!ownerRequest) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Owner request does not exist" });
-    }
-
-    if (ownerRequest.status === "pending") {
-      return res
-        .status(400)
-        .json({ success: false, message: "Owner request is not approved yet" });
-    }
-
-    if (ownerRequest.status === "rejected") {
-      return res
-        .status(400)
-        .json({ success: false, message: "Owner request is rejected" });
-    }
 
     const owner = await Owner.findOne({ email });
     if (owner) {
@@ -97,9 +51,29 @@ export const loginOwner = async (req, res) => {
   const { email, password } = req.body;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
+    return res.status(400).json({ 
+      success: false, 
+      message: errors.array()[0].msg || "Invalid input data",
+      errors: errors.array() 
+    });
   }
   try {
+    // Check against admin credentials from environment variables
+    if (
+      process.env.ADMIN_EMAIL &&
+      process.env.ADMIN_PASSWORD &&
+      email === process.env.ADMIN_EMAIL &&
+      password === process.env.ADMIN_PASSWORD
+    ) {
+      const token = generateOwnerToken({ _id: "admin_env", email, role: "admin" });
+      return res.status(200).json({
+        success: true,
+        message: "Admin login successful",
+        token,
+        role: "admin",
+      });
+    }
+
     const owner = await Owner.findOne({ email });
     if (!owner) {
       return res
