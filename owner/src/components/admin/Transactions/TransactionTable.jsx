@@ -51,13 +51,13 @@ const TransactionTable = ({
           {transactions.map((transaction) => (
             <tr key={transaction._id}>
               <td className="flex items-center space-x-3">
-                <Avatar name={transaction.user.name} size="40" round={true} />
-                <span>{transaction.user.name}</span>
+                <Avatar name={transaction.user?.name || "Unknown"} size="40" round={true} />
+                <span>{transaction.user?.name || "Unknown"}</span>
               </td>
               <td>{new Date(transaction.createdAt).toLocaleDateString()}</td>
-              <td>{transaction.turf.name}</td>
-              <td>{transaction.payment.orderId}</td>
-              <td>{transaction.payment.paymentId}</td>
+              <td>{transaction.turf?.name || "Unknown"}</td>
+              <td>{transaction.payment?.orderId || "N/A"}</td>
+              <td>{transaction.payment?.paymentId || "N/A"}</td>
               <td>₹{transaction.totalPrice}</td>
             </tr>
           ))}
