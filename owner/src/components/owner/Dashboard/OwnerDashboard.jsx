@@ -31,9 +31,9 @@ const OwnerDashboard = () => {
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold text-base-content">Welcome back, Owner</h1>
+        <h1 className="text-3xl font-bold text-base-content">Welcome back, Admin</h1>
         <Link to="/owner/offline-bookings" className="btn rounded-full border-none bg-primary px-7 text-white shadow-lg shadow-emerald-200 hover:bg-primary-focus">
-          <PlusCircle size={18} /> Manual Booking
+          <PlusCircle size={18} /> Add Booking
         </Link>
       </div>
 
@@ -44,13 +44,13 @@ const OwnerDashboard = () => {
         <StatCard title="Avg. Monthly" value={totalRevenue / 12} icon="📈" prefix="₹" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1 space-y-4">
+      {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> */}
+        {/* <div className="lg:col-span-1 space-y-4">
           <h2 className="text-xl font-bold mb-2">Quick Actions</h2>
-          {/* <QuickAction to="/owner/add-turf" label="Add New Turf" icon={PlusCircle} color="border-primary" /> */}
+          <QuickAction to="/owner/add-turf" label="Add New Turf" icon={PlusCircle} color="border-primary" />
           <QuickAction to="/owner/offline-bookings" label="New Offline Booking" icon={Users} color="border-secondary" />
           <QuickAction to="/owner/bookings" label="View All Bookings" icon={Calendar} color="border-accent" />
-        </div>
+        </div> */}
 
         {/* <div className="lg:col-span-2 bg-base-100 p-6 rounded-2xl shadow-sm border border-base-300">
           <h2 className="text-xl font-bold mb-6">Revenue Trend</h2>
@@ -66,7 +66,7 @@ const OwnerDashboard = () => {
             </LineChart>
           </ResponsiveContainer>
         </div> */}
-      </div>
+      {/* </div> */}
     </div>
   );
 };

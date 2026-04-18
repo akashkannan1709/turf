@@ -37,10 +37,10 @@ const useTransactionManagement = (initialTransactions) => {
       const filtered = transactions.filter((transaction) => {
         const searchLower = filters.search.toLowerCase();
         const matchesSearch =
-          transaction.user.name.toLowerCase().includes(searchLower) ||
-          transaction.turf.name.toLowerCase().includes(searchLower) ||
-          transaction.payment.orderId.toLowerCase().includes(searchLower) ||
-          transaction.payment.paymentId.toLowerCase().includes(searchLower);
+          (transaction.user?.name?.toLowerCase() || "").includes(searchLower) ||
+          (transaction.turf?.name?.toLowerCase() || "").includes(searchLower) ||
+          (transaction.payment?.orderId?.toLowerCase() || "").includes(searchLower) ||
+          (transaction.payment?.paymentId?.toLowerCase() || "").includes(searchLower);
 
         const withinPriceRange =
           (!filters.minAmount ||
