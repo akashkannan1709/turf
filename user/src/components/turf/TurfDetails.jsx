@@ -9,11 +9,15 @@ const TurfDetails = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
   const { id } = useParams();
   const navigate = useNavigate();
-  const { loading, turfs } = useTurfData();
+  const { loading, turfs, refetch } = useTurfData();
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [id]);
+    // Refetch turf data whenever the turf ID changes
+    if (refetch) {
+      refetch();
+    }
+  }, [id, refetch]);
 
   if (loading) {
     return <TurfDetailsSkeleton />;
@@ -51,9 +55,7 @@ const TurfDetails = () => {
       navigate(`/login`);
     }
   };
-  const sportTypes = turf.sportTypes.map((sport) =>
-    sport?.toLowerCase() === "tennis" ? "Volleyball" : sport
-  );
+  const sportTypes = turf.sportTypes || [];
 
   return (
     <div className="container mx-auto px-4 py-8 mt-10">

@@ -7,12 +7,7 @@ import { Camera, Clock, DollarSign, MapPin, Tag, X, Info } from 'lucide-react';
 import useEditTurfForm from "@hooks/owner/useEditTurfForm";
 
 const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
-  const normalizeSportType = (sport) =>
-    sport?.trim().toLowerCase() === "tennis" ? "Volleyball" : sport?.trim();
-
-  const [sportTypes, setSportTypes] = useState(
-    (turf.sportTypes || []).map(normalizeSportType)
-  );
+  const [sportTypes, setSportTypes] = useState(turf.sportTypes || []);
   const [newSportType, setNewSportType] = useState("");
   const [imagePreview, setImagePreview] = useState(turf.image || null);
   const [activeTab, setActiveTab] = useState("basic");
@@ -21,11 +16,13 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
   const openTime = watch("openTime");
 
   const addSportType = () => {
-    const sportType = normalizeSportType(newSportType);
+    const sportType = newSportType.trim();
 
     if (sportType && !sportTypes.includes(sportType)) {
       setSportTypes([...sportTypes, sportType]);
       setNewSportType("");
+    } else if (sportTypes.includes(sportType)) {
+      alert("This sport is already added");
     }
   };
 
@@ -36,12 +33,21 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
       alert("Please add at least one sport type");
       return;
     }
-    onSave({
+    
+    const submitData = {
       ...data,
       sportTypes,
       openTime: data.openTime ? format(data.openTime, 'hh:mm a') : null,
       closeTime: data.closeTime ? format(data.closeTime, 'hh:mm a') : null,
-    }, turfId);
+    };
+    
+    console.log("🎯 [EditTurfForm] onSubmit called");
+    console.log("   Turf ID:", turfId);
+    console.log("   Sports to save:", sportTypes);
+    console.log("   Open/Close Time:", submitData.openTime, "-", submitData.closeTime);
+    console.log("   Full data being sent:", submitData);
+    
+    onSave(submitData, turfId);
   };
 
   const handleImageChange = (e) => {

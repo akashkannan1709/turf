@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 
 const TurfCard = ({ turf }) => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
-  const getSportLabel = (sport) =>
-    sport?.toLowerCase() === "tennis" ? "Volleyball" : sport;
 
   // Support an array of images if available, otherwise fallback to the single image
   // const galleryImages = turf.images?.length > 0 ? turf.images : [turf.image || "/banner-1.png", "turf1.png", "turf2.png", "turf3.png"];
@@ -33,7 +31,7 @@ const TurfCard = ({ turf }) => {
               key={index}
               className="rounded-full bg-primary/10 px-3 py-2 text-xs font-semibold text-primary"
             >
-              {getSportLabel(sport)}
+              {sport}
             </span>
           ))}
         </div>
