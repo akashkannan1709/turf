@@ -52,18 +52,6 @@ const AdminDashboard = () => {
             className="bg-base-100"
           />
           <StatCard
-            title="Total Owners"
-            value={data.totalOwners}
-            icon={Building}
-            className="bg-base-100"
-          />
-          <StatCard
-            title="Total Turfs"
-            value={data.totalTurfs}
-            icon={MapPin}
-            className="bg-base-100"
-          />
-          <StatCard
             title="Total Bookings"
             value={data.totalBookings}
             icon={CreditCard}
