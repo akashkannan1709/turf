@@ -73,6 +73,9 @@ const router = createBrowserRouter([
 
       { path: "turfs", element: <AllTurf /> },
       { path: "transactions", element: <TransactionSection /> },
+      { path: "bookings", element: <OwnerBookings /> },
+      { path: "bookings/cancelled", element: <CancelledBookings /> },
+      { path: "bookings/manual", element: <OwnerOfflineBookings /> },
     ],
   },
   {

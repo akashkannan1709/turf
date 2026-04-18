@@ -80,7 +80,8 @@ const normalizeTurfPayload = (body) => {
 };
 
 export const turfRegister = async (req, res) => {
-  const owner = req.owner.id;
+  const owner = req.owner?.id || req.admin?.id;
+  const isAdmin = !!req.admin?.id;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ success: false, message: errors.array() });
@@ -117,10 +118,18 @@ export const turfRegister = async (req, res) => {
 // get all turfs by owner id
 
 export const getTurfByOwner = async (req, res) => {
-  const ownerId = req.owner.id;
+  const ownerId = req.owner?.id || req.admin?.id;
+  const isAdmin = !!req.admin?.id;
 
   try {
-    const turfs = await Turf.find({ owner: ownerId });
+    let turfs;
+    if (isAdmin) {
+      // Admin can see all turfs
+      turfs = await Turf.find();
+    } else {
+      // Owner can only see their turfs
+      turfs = await Turf.find({ owner: ownerId });
+    }
  
     return res.status(200).json(turfs);
   } catch (err) {
@@ -136,7 +145,8 @@ export const editTurfById = async (req, res) => {
   console.log("🔥🔥🔥 [EDIT TURF] REQUEST RECEIVED 🔥🔥🔥");
   console.log("⏰ Time:", new Date().toISOString());
   
-  const owner = req.owner.id;
+  const owner = req.owner?.id || req.admin?.id;
+  const isAdmin = !!req.admin?.id;
   const { id } = req.params;
   
   console.log("👤 Owner ID:", owner);
@@ -152,13 +162,21 @@ export const editTurfById = async (req, res) => {
   console.log("  otherDetails keys:", Object.keys(otherDetails));
 
   try {
-    // Check if turf exists and belongs to owner
-    const existingTurf = await Turf.findOne({ owner: owner, _id: id });
+    // Check if turf exists and verify authorization
+    const existingTurf = await Turf.findById(id);
     if (!existingTurf) {
-      console.error("❌ Turf not found for owner:", owner);
+      console.error("❌ Turf not found");
       return res
         .status(404)
         .json({ success: false, message: "Turf not found" });
+    }
+    
+    // Authorization: Admin can edit any turf, owner can only edit their own
+    if (!isAdmin && existingTurf.owner.toString() !== owner) {
+      console.error("❌ Unauthorized to edit turf. Owner:", existingTurf.owner, "Requester:", owner);
+      return res
+        .status(403)
+        .json({ success: false, message: "Unauthorized to edit this turf" });
     }
 
     console.log("✅ Found existing turf:", existingTurf.name);

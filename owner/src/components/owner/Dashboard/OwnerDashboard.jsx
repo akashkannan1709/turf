@@ -41,7 +41,7 @@ const OwnerDashboard = () => {
         <StatCard title="Total Bookings" value={totalBookings} icon="📅" trend="+5% this week" />
         <StatCard title="Revenue" value={totalRevenue} icon="💰" prefix="₹" trend="+12% total" />
         {/* <StatCard title="Active Turfs" value={bookingsPerTurf.length} icon="🏟️" /> */}
-        <StatCard title="Avg. Monthly" value={totalRevenue / 12} icon="📈" prefix="₹" />
+        <StatCard title="Avg. Monthly" value={totalRevenue / 12} icon="�" prefix="₹" />
       </div>
 
       {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> */}

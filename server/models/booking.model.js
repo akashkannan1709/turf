@@ -15,6 +15,8 @@ const bookingSchema = new mongoose.Schema(
     },
     status: { type: String, enum: ['active', 'cancelled'], default: 'active' },
     refunded: { type: Boolean, default: false },
+    refundAmount: { type: Number, default: 0 },
+    refundReason: { type: String, default: null },
   },
   { timestamps: true }
 );

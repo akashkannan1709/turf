@@ -20,9 +20,27 @@ const parseManualDateTime = (date, time) => new Date(`${date}T${time}:00+05:30`)
 
 export const getOwnerBookings = async (req, res) => {
   try {
-    const ownerId = req.owner.id;
-    const ownedTurfs = await Turf.find({ owner: ownerId }).select("_id");
-    const turfIds = ownedTurfs.map((turf) => turf._id);
+    // Support both owner and admin users
+    const ownerId = req.owner?.id || req.admin?.id;
+    const isAdmin = !!req.admin?.id;
+
+    console.log("📋 [GET BOOKINGS]");
+    console.log("   Owner/Admin ID:", ownerId);
+    console.log("   Is Admin:", isAdmin);
+
+    let turfIds;
+    
+    if (isAdmin) {
+      // Admin can see all turfs/bookings
+      const allTurfs = await Turf.find().select("_id");
+      turfIds = allTurfs.map((turf) => turf._id);
+      console.log("   Admin mode - fetching all", turfIds.length, "turfs");
+    } else {
+      // Owner can only see their turfs
+      const ownedTurfs = await Turf.find({ owner: ownerId }).select("_id");
+      turfIds = ownedTurfs.map((turf) => turf._id);
+      console.log("   Owner mode - fetching", turfIds.length, "turfs");
+    }
 
     // Get online bookings with better error handling
     const onlineBookings = await Booking.find({ turf: { $in: turfIds }, status: 'active' })
@@ -71,22 +89,34 @@ export const getOwnerBookings = async (req, res) => {
     }));
 
     const allBookings = [...formattedOnline, ...formattedOffline].sort((a, b) => b.bookingDate - a.bookingDate);
+    console.log("   ✅ Found", allBookings.length, "total bookings");
     return res.status(200).json(allBookings);
   } catch (error) {
-    console.error("Error fetching bookings:", error);
+    console.error("❌ Error fetching bookings:", error);
     res.status(500).json({ message: "Error fetching bookings", error: error.message });
   }
 };
 
 export const createManualBooking = async (req, res) => {
   try {
-    const ownerId = req.owner.id;
+    const ownerId = req.owner?.id || req.admin?.id;
+    const isAdmin = !!req.admin?.id;
     const { turfId, startTime, endTime, selectedTurfDate, customerName, customerContact, userId } = req.body;
 
-    // Verify owner owns this turf
-    const turf = await Turf.findOne({ _id: turfId, owner: ownerId });
+    console.log(`📝 [CREATE MANUAL BOOKING] TurfID:${turfId}, Mode: ${isAdmin ? 'Admin' : 'Owner'}`);
+
+    // Verify turf exists
+    let turf;
+    if (isAdmin) {
+      // Admin can create bookings for any turf
+      turf = await Turf.findById(turfId);
+    } else {
+      // Owner can only create bookings for their turfs
+      turf = await Turf.findOne({ _id: turfId, owner: ownerId });
+    }
+
     if (!turf) {
-      return res.status(403).json({ message: "Unauthorized: This turf doesn't belong to you" });
+      return res.status(403).json({ message: `Unauthorized: ${isAdmin ? 'Turf not found' : "This turf doesn't belong to you"}` });
     }
 
     // Combine date and time strings into ISO datetime
@@ -121,9 +151,10 @@ export const createManualBooking = async (req, res) => {
       customerContact,
     });
 
+    console.log(`✅ Manual booking created: ${manualBooking.bookingId}`);
     return res.status(201).json({ success: true, message: "Manual booking created", slot: manualBooking });
   } catch (error) {
-    console.error("Error creating manual booking:", error);
+    console.error("❌ Error creating manual booking:", error);
     if (error.code === 11000) {
       return res.status(409).json({ message: "Slot conflicts with an existing booking" });
     }
@@ -133,9 +164,21 @@ export const createManualBooking = async (req, res) => {
 
 export const getManualBookings = async (req, res) => {
   try {
-    const ownerId = req.owner.id;
-    const ownedTurfs = await Turf.find({ owner: ownerId }).select("_id");
-    const turfIds = ownedTurfs.map((turf) => turf._id);
+    // Support both owner and admin users
+    const ownerId = req.owner?.id || req.admin?.id;
+    const isAdmin = !!req.admin?.id;
+
+    let turfIds;
+    
+    if (isAdmin) {
+      // Admin can see all turfs/bookings
+      const allTurfs = await Turf.find().select("_id");
+      turfIds = allTurfs.map((turf) => turf._id);
+    } else {
+      // Owner can only see their turfs
+      const ownedTurfs = await Turf.find({ owner: ownerId }).select("_id");
+      turfIds = ownedTurfs.map((turf) => turf._id);
+    }
 
     const manualBookings = await TimeSlot.find({ turf: { $in: turfIds }, isOffline: true, status: 'active' })
       .populate("turf", "name location")
@@ -163,17 +206,21 @@ export const getManualBookings = async (req, res) => {
 
 export const deleteOwnerBooking = async (req, res) => {
   try {
-    const ownerId = req.owner.id;
+    const ownerId = req.owner?.id || req.admin?.id;
+    const isAdmin = !!req.admin?.id;
     const { bookingId } = req.params;
 
-    // Verify the booking belongs to owner's turf
+    console.log(`🗑️ [CANCEL BOOKING] ID:${bookingId}, Mode: ${isAdmin ? 'Admin' : 'Owner'}`);
+
+    // Verify the booking exists
     const booking = await Booking.findById(bookingId).populate("turf");
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" });
     }
 
-    if (booking.turf.owner.toString() !== ownerId) {
-      return res.status(403).json({ message: "Unauthorized: Can only delete your own bookings" });
+    // Authorization: Admin can cancel any booking, owner can only cancel their own
+    if (!isAdmin && booking.turf.owner.toString() !== ownerId) {
+      return res.status(403).json({ message: "Unauthorized: Can only cancel your own bookings" });
     }
 
     // Mark booking as cancelled instead of deleting
@@ -185,18 +232,37 @@ export const deleteOwnerBooking = async (req, res) => {
       await TimeSlot.findByIdAndUpdate(booking.timeSlot, { status: 'cancelled' });
     }
 
+    console.log(`✅ Booking cancelled: ${bookingId}`);
     return res.status(200).json({ success: true, message: "Booking cancelled successfully" });
   } catch (error) {
-    console.error("Error cancelling booking:", error);
+    console.error("❌ Error cancelling booking:", error);
     res.status(500).json({ message: "Error cancelling booking", error: error.message });
   }
 };
 
 export const getCancelledBookings = async (req, res) => {
   try {
-    const ownerId = req.owner.id;
-    const ownedTurfs = await Turf.find({ owner: ownerId }).select("_id");
-    const turfIds = ownedTurfs.map((turf) => turf._id);
+    // Support both owner and admin users
+    const ownerId = req.owner?.id || req.admin?.id;
+    const isAdmin = !!req.admin?.id;
+
+    console.log("📋 [GET CANCELLED BOOKINGS]");
+    console.log("   Owner/Admin ID:", ownerId);
+    console.log("   Is Admin:", isAdmin);
+
+    let turfIds;
+    
+    if (isAdmin) {
+      // Admin can see all turfs/bookings
+      const allTurfs = await Turf.find().select("_id");
+      turfIds = allTurfs.map((turf) => turf._id);
+      console.log("   Admin mode - fetching all", turfIds.length, "turfs");
+    } else {
+      // Owner can only see their turfs
+      const ownedTurfs = await Turf.find({ owner: ownerId }).select("_id");
+      turfIds = ownedTurfs.map((turf) => turf._id);
+      console.log("   Owner mode - fetching", turfIds.length, "turfs");
+    }
 
     // Get cancelled online bookings
     const cancelledOnlineBookings = await Booking.find({ turf: { $in: turfIds }, status: 'cancelled' })
@@ -246,9 +312,10 @@ export const getCancelledBookings = async (req, res) => {
     }));
 
     const allCancelledBookings = [...formattedOnline, ...formattedOffline].sort((a, b) => b.bookingDate - a.bookingDate);
+    console.log("   ✅ Found", allCancelledBookings.length, "cancelled bookings");
     return res.status(200).json(allCancelledBookings);
   } catch (error) {
-    console.error("Error fetching cancelled bookings:", error);
+    console.error("❌ Error fetching cancelled bookings:", error);
     res.status(500).json({ message: "Error fetching cancelled bookings", error: error.message });
   }
 };
@@ -285,8 +352,14 @@ export const cancelManualBooking = async (req, res) => {
 
 export const updateRefundStatus = async (req, res) => {
   try {
-    const ownerId = req.owner.id;
+    const ownerId = req.owner?.id || req.admin?.id;
+    const isAdmin = !!req.admin?.id;
     const { bookingId, isRefunded, bookingType } = req.body;
+
+    console.log("🔄 [REFUND UPDATE] Mode:", isAdmin ? 'Admin' : 'Owner');
+    console.log("   Booking ID:", bookingId);
+    console.log("   Is Refunded:", isRefunded);
+    console.log("   Type:", bookingType);
 
     if (!bookingId) {
       return res.status(400).json({ message: "Booking ID is required" });
@@ -310,24 +383,40 @@ export const updateRefundStatus = async (req, res) => {
       return res.status(404).json({ message: `${model} not found` });
     }
 
-    // Verify the booking belongs to owner's turf
-    if (booking.turf.owner.toString() !== ownerId) {
+    console.log("   Found", model, "with totalPrice:", booking.totalPrice);
+
+    // Authorization: Admin can update any booking, owner can only update their own
+    if (!isAdmin && booking.turf.owner.toString() !== ownerId) {
       return res.status(403).json({ message: "Unauthorized: Can only update your own bookings" });
     }
 
-    // Update refund status
+    // Update refund status and amount
     booking.refunded = isRefunded;
+    
+    // Set refundAmount based on refund status
+    if (isRefunded) {
+      booking.refundAmount = booking.totalPrice || 0;
+      console.log("   ✅ Marked as refunded. refundAmount set to:", booking.refundAmount);
+    } else {
+      booking.refundAmount = 0;
+      console.log("   ❌ Unmarked as refunded. refundAmount set to: 0");
+    }
+
     await booking.save();
+
+    console.log("   💾 Saved successfully");
+    console.log("   Final refundAmount:", booking.refundAmount);
 
     return res.status(200).json({ 
       success: true, 
       message: `Booking ${isRefunded ? 'marked as' : 'unmarked as'} refunded`,
       booking: {
-        refunded: booking.refunded
+        refunded: booking.refunded,
+        refundAmount: booking.refundAmount
       }
     });
   } catch (error) {
-    console.error("Error updating refund status:", error);
+    console.error("❌ Error updating refund status:", error);
     res.status(500).json({ message: "Error updating refund status", error: error.message });
   }
 };

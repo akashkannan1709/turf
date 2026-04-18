@@ -11,6 +11,8 @@ const timeSlotSchema = new mongoose.Schema({
     customerName: { type: String, default: "" },
     customerContact: { type: String, default: "" },
     refunded: { type: Boolean, default: false },
+    refundAmount: { type: Number, default: 0 },
+    totalPrice: { type: Number, default: 0 },
  }, { timestamps: true });
 
 timeSlotSchema.index(

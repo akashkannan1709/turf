@@ -10,6 +10,9 @@ import {
   UserPlus,
   ChevronDown,
   ChevronUp,
+  Calendar,
+  XCircle,
+  Plus,
 } from "lucide-react";
 
 const AdminSidebar = ({ isOpen, toggleSidebar, className }) => {
@@ -30,6 +33,9 @@ const AdminSidebar = ({ isOpen, toggleSidebar, className }) => {
     // { to: "/admin/owners", label: "Owners", icon: Building },
     // { to: "/admin/turfs", label: "Turfs", icon: MapPin },
     { to: "/admin/transactions", label: "Transactions", icon: DollarSign },
+    { to: "/admin/bookings", label: "Bookings", icon: Calendar },
+    { to: "/admin/bookings/cancelled", label: "Cancelled Bookings", icon: XCircle },
+    { to: "/admin/bookings/manual", label: "Manual Booking", icon: Plus },
   ];
 
   const toggleOwnerRequests = () => {
