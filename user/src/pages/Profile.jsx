@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { logout, updateUser } from '../redux/slices/authSlice';
-import useAxiosInstance from '../hooks/useAxiosInstance';
+import axiosInstance from '../hooks/useAxiosInstance';
 import { toast } from 'react-toastify';
 import { 
   User, 
@@ -22,7 +22,6 @@ const Profile = () => {
   const { user, token } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const axiosInstance = useAxiosInstance();
   const [liveUser, setLiveUser] = useState(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editFormData, setEditFormData] = useState({ name: '', email: '', phone: '' });
@@ -36,8 +35,8 @@ const Profile = () => {
     try {
       if (!token && !user?.token) return;
       
-      const response = await axiosInstance.get('/api/user/getprofile', {
-        headers: { token: token || user?.token },
+      const response = await axiosInstance.get('/api/user/auth/getprofile', {
+        headers: { Authorization: `Bearer ${token || user?.token}` },
       });
       
       if (response.data.success) {
@@ -75,8 +74,8 @@ const Profile = () => {
     e.preventDefault();
     setIsUpdating(true);
     try {
-      const response = await axiosInstance.post('/api/user/update-profile', editFormData, {
-        headers: { token: token || user?.token },
+      const response = await axiosInstance.post('/api/user/auth/update-profile', editFormData, {
+        headers: { Authorization: `Bearer ${token || user?.token}` },
       });
       
       if (response.data.success) {
@@ -118,7 +117,18 @@ const Profile = () => {
           </div>
           
           <h1 className="mt-4 text-2xl font-bold tracking-tight">{currentUser?.name || 'User Name'}</h1>
-          <p className="text-gray-500 text-sm font-medium">{currentUser?.phone || currentUser?.email || 'Phone / Email'}</p>
+          
+          <div className="mt-3 space-y-1 w-full">
+            {currentUser?.phone && (
+              <p className="text-gray-600 text-sm font-medium">📱 {currentUser.phone}</p>
+            )}
+            {currentUser?.email && (
+              <p className="text-gray-600 text-sm font-medium">✉️ {currentUser.email}</p>
+            )}
+            {!currentUser?.phone && !currentUser?.email && (
+              <p className="text-gray-400 text-sm font-medium">Phone / Email</p>
+            )}
+          </div>
           
           <span className="mt-4 bg-[#DCFCE7] text-[#22C55E] px-4 py-1 rounded-full text-xs font-bold tracking-widest">
             PLAYER
