@@ -7,12 +7,14 @@ import {
   cancelManualBooking,
   getCancelledBookings,
   updateRefundStatus,
+  rescheduleBooking,
 } from "../../controllers/owner/booking.controller.js";
 import verifyOwnerToken from "../../middleware/jwt/owner.middleware.js";
 
 const bookingsRouter = express.Router();
 bookingsRouter.get("/cancelled/all", verifyOwnerToken, getCancelledBookings);
 bookingsRouter.post("/refund/update", verifyOwnerToken, updateRefundStatus);
+bookingsRouter.patch("/reschedule", verifyOwnerToken, rescheduleBooking);
 bookingsRouter.get("/", verifyOwnerToken, getOwnerBookings);
 
 // Manual booking routes

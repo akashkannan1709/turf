@@ -3,6 +3,7 @@ import cors from "cors";
 import connectDB from "./config/database.js";
 import dotenv from "dotenv";
 import rootRouter from "./routes/index.js";
+import { startBookingStatusJob } from "./jobs/bookingStatus.job.js";
 
 dotenv.config();
 
@@ -32,6 +33,8 @@ const startServer = async () => {
     app.listen(port, () => {
       console.log(`Server is running on port http://localhost:${port}`);
     });
+
+    startBookingStatusJob();
   } catch (error) {
     console.error("Server failed to start:", error);
     process.exit(1);

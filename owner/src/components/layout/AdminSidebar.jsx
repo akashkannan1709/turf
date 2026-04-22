@@ -114,7 +114,7 @@ const AdminSidebar = ({ isOpen, toggleSidebar, className }) => {
           min-h-screen`}
     >
       <div className="flex items-center justify-between p-4 border-b">
-        <span className="text-xl font-semibold">Admin Dashboard</span>
+        <span className="text-xl font-semibold">Owner Console</span>
         <button onClick={toggleSidebar} className="lg:hidden">
           <X size={24} />
         </button>

@@ -1,11 +1,12 @@
 import useOwnerBookings from "@hooks/owner/useOwnerBookings";
 import BookingsSkeleton from "./BookingsSkeleton";
 import { format } from "date-fns";
-import { ArrowUpDown, Calendar, Clock, IndianRupee, Search, X, Trash2, Phone, MapPin, Hash } from "lucide-react";
+import { IndianRupee, Search, Trash2, Phone, MapPin, Hash } from "lucide-react";
 import Avatar from "react-avatar";
 import { useState, useMemo } from "react";
 import axiosInstance from "@hooks/useAxiosInstance";
 import toast from "react-hot-toast";
+import BookingActionModal from "./BookingActionModal";
 
 const OwnerBookings = () => {
   const {
@@ -14,14 +15,12 @@ const OwnerBookings = () => {
     error,
     filterDays,
     setFilterDays,
-    sortConfig,
-    requestSort,
     fetchBookings,
   } = useOwnerBookings();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [searchFilter, setSearchFilter] = useState("all");
   const [deletingId, setDeletingId] = useState(null);
+  const [selectedBooking, setSelectedBooking] = useState(null);
 
   const formatTime = (booking) => {
     // Use pre-formatted time from backend
@@ -83,18 +82,58 @@ const OwnerBookings = () => {
     });
   }, [bookings, searchTerm]);
 
+  const getStatusBadgeClass = (status) => {
+    const normalizedStatus = status || "confirmed";
+    if (normalizedStatus === "cancelled" || normalizedStatus === "refunded") return "badge-error";
+    if (normalizedStatus === "completed") return "badge-success";
+    if (normalizedStatus === "rescheduled") return "badge-info";
+    if (normalizedStatus === "pending") return "badge-warning";
+    return "badge-primary";
+  };
+
+  const closeActionModal = () => {
+    if (!deletingId) setSelectedBooking(null);
+  };
+
   const handleCancelBooking = async (bookingId) => {
     try {
       setDeletingId(bookingId);
       const booking = bookings.find((b) => b.id === bookingId);
-      const url = booking.bookingType === "Manual"
-        ? `/api/owner/bookings/manual/${bookingId}`
-        : `/api/owner/bookings/${bookingId}`;
-      await axiosInstance.delete(url);
+      if (booking.bookingType === "Manual") {
+        await axiosInstance.delete(`/api/owner/bookings/manual/${bookingId}`);
+      } else {
+        await axiosInstance.patch(`/api/bookings/${bookingId}/cancel`);
+      }
       await fetchBookings();
+      setSelectedBooking(null);
       toast.success("Booking cancelled");
     } catch (err) {
-      toast.error("Error cancelling booking");
+      toast.error(err.response?.data?.message || "Error cancelling booking");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleRescheduleBooking = async (bookingId, payload) => {
+    try {
+      setDeletingId(bookingId);
+      const booking = bookings.find((b) => b.id === bookingId);
+
+      if (booking.bookingType === "Manual") {
+        await axiosInstance.patch("/api/owner/bookings/reschedule", {
+          bookingId,
+          bookingType: booking.bookingType,
+          ...payload,
+        });
+      } else {
+        await axiosInstance.patch(`/api/bookings/${bookingId}/reschedule`, payload);
+      }
+
+      await fetchBookings();
+      setSelectedBooking(null);
+      toast.success("Booking rescheduled");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Error rescheduling booking");
     } finally {
       setDeletingId(null);
     }
@@ -156,6 +195,9 @@ const OwnerBookings = () => {
                     <span className={`badge badge-sm ${booking.bookingType === "Manual" ? "badge-warning" : "badge-success"} mr-1`}>
                       {booking.bookingType}
                     </span>
+                    <span className={`badge badge-sm capitalize ${getStatusBadgeClass(booking.status)}`}>
+                      {booking.status || "confirmed"}
+                    </span>
                     {booking.sport && booking.sport !== "N/A" && <span className="badge badge-sm badge-info">{booking.sport}</span>}
                   </div>
                 </div>
@@ -182,14 +224,14 @@ const OwnerBookings = () => {
                      <IndianRupee size={14} /> {booking.totalPrice}
                    </div>
                    <button 
-                    onClick={() => handleCancelBooking(booking.id)}
+                    onClick={() => setSelectedBooking(booking)}
                     className="btn btn-error btn-xs btn-outline"
                     disabled={deletingId === booking.id}
                    >
                     {deletingId === booking.id ? (
                       <span className="loading loading-spinner loading-xs"></span>
                     ) : (
-                      "Cancel"
+                      "Manage"
                     )}
                    </button>
                 </div>
@@ -212,6 +254,7 @@ const OwnerBookings = () => {
                 <th>End Time</th>
                 <th>Contact</th>
                 <th>Payment</th>
+                <th>Status</th>
                 <th>Price</th>
                 <th>Action</th>
               </tr>
@@ -256,13 +299,18 @@ const OwnerBookings = () => {
                   <td>
                     <span className="badge badge-ghost badge-sm">{booking.paymentMethod}</span>
                   </td>
+                  <td>
+                    <span className={`badge badge-sm capitalize ${getStatusBadgeClass(booking.status)}`}>
+                      {booking.status || "confirmed"}
+                    </span>
+                  </td>
                   <td className="font-bold">₹{booking.totalPrice}</td>
                   <td>
                     <button 
-                      onClick={() => handleCancelBooking(booking.id)}
+                      onClick={() => setSelectedBooking(booking)}
                       className="btn btn-ghost btn-sm text-error"
                       disabled={deletingId === booking.id}
-                      title="Cancel booking"
+                      title="Manage booking"
                     >
                       {deletingId === booking.id ? (
                         <span className="loading loading-spinner loading-xs"></span>
@@ -277,6 +325,13 @@ const OwnerBookings = () => {
           </table>
         </div>
       </div>
+      <BookingActionModal
+        booking={selectedBooking}
+        isSubmitting={Boolean(deletingId)}
+        onClose={closeActionModal}
+        onCancelBooking={handleCancelBooking}
+        onRescheduleBooking={handleRescheduleBooking}
+      />
     </div>
   );
 };

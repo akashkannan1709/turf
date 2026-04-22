@@ -20,7 +20,7 @@ const verifyAdminToken = async (req, res, next) => {
       });
     }
     req.admin = decoded;
-    if (req.admin.role !== "admin") {
+    if (req.admin.role !== "admin" && req.admin.role !== "reception") {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
     next();

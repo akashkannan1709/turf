@@ -4,10 +4,10 @@ import axiosInstance from "../useAxiosInstance";
 const useOwnerDashboard = () => {
   const [dashboardData, setDashboardData] = useState({
     totalBookings: 0,
-    totalRevenue: 0,
-    totalTurfs: 0,
-    bookingsPerTurf: [],
-    revenueOverTime: [],
+    activeBookings: 0,
+    cancelledBookings: 0,
+    refundAmount: 0,
+    netRevenue: 0,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -16,8 +16,16 @@ const useOwnerDashboard = () => {
     const fetchDashboardData = async () => {
       try {
         setLoading(true);
-        const response = await axiosInstance.get("/api/owner/dashboard");
-         setDashboardData(response.data);
+        const [summaryResponse, ownerDashboardResponse] = await Promise.all([
+          axiosInstance.get("/api/bookings/summary"),
+          axiosInstance.get("/api/owner/dashboard"),
+        ]);
+
+        setDashboardData({
+          ...summaryResponse.data,
+          refundAmount: ownerDashboardResponse.data?.revenue?.refundAmount || 0,
+          netRevenue: ownerDashboardResponse.data?.revenue?.netRevenue || 0,
+        });
         setLoading(false);
       } catch (err) {
         console.error("Error fetching dashboard data:", err);

@@ -181,6 +181,8 @@ export const verifyPayment = async (req, res) => {
       sport,
       totalPrice: finalPrice,
       qrCode: QRcode,
+      paymentStatus: "paid",
+      status: "confirmed",
       payment: { orderId, paymentId },
     });
 
@@ -296,7 +298,7 @@ export const cancelBooking = async (req, res) => {
 
     // Mark the associated TimeSlot as cancelled (don't delete it)
     if (booking.timeSlot) {
-      await TimeSlot.findByIdAndUpdate(booking.timeSlot, { status: 'cancelled' });
+      await TimeSlot.findByIdAndUpdate(booking.timeSlot, { status: 'cancelled', isBooked: false });
     }
 
     return res.status(200).json({ success: true, message: "Booking cancelled successfully" });
