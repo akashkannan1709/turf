@@ -10,6 +10,9 @@ const ManualBookings = () => {
   const [selectedSlots, setSelectedSlots] = useState([]);
   const [customerName, setCustomerName] = useState("");
   const [customerContact, setCustomerContact] = useState("");
+  const [sport, setSport] = useState("cricket");
+  const [paymentStatus, setPaymentStatus] = useState("pending");
+  const [paymentMode, setPaymentMode] = useState("cash");
   const [manualBookings, setManualBookings] = useState([]);
   const [bookedSlots, setBookedSlots] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -140,12 +143,18 @@ const ManualBookings = () => {
           endTime: getNextHourTime(slot),
           customerName,
           customerContact,
+          sport,
+          paymentStatus,
+          paymentMode,
         });
       }
       setSuccess(`Manual reservation created for ${selectedSlots.length} slot(s) successfully!`);
       setSelectedSlots([]);
       setCustomerName("");
       setCustomerContact("");
+      setSport("cricket");
+      setPaymentStatus("pending");
+      setPaymentMode("cash");
       await loadTurfAndBookings();
     } catch (err) {
       setError(err?.response?.data?.message || "Unable to create manual reservation.");
@@ -208,6 +217,9 @@ const ManualBookings = () => {
     setSelectedSlots([]);
     setCustomerName("");
     setCustomerContact("");
+    setSport("cricket");
+    setPaymentStatus("pending");
+    setPaymentMode("cash");
     setError("");
     setSuccess("");
   };
@@ -381,6 +393,58 @@ const ManualBookings = () => {
           </div>
         </div>
 
+        {/* Booking Payment Details */}
+        <div className="bg-base-100 rounded-lg border border-base-300 p-6">
+          <h3 className="text-lg font-semibold mb-4 text-base-content">
+            Booking Details
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <label className="form-control">
+              <span className="label-text mb-1">Sport</span>
+              <select
+                className="select select-bordered"
+                value={sport}
+                onChange={(e) => setSport(e.target.value)}
+              >
+                <option value="cricket">Cricket</option>
+                <option value="football">Football</option>
+                <option value="volleyball">Volleyball</option>
+              </select>
+            </label>
+            <label className="form-control">
+              <span className="label-text mb-1">Payment Status</span>
+              <div className="join">
+                <button
+                  type="button"
+                  className={`btn join-item flex-1 ${paymentStatus === "paid" ? "btn-success" : "btn-outline"}`}
+                  onClick={() => setPaymentStatus("paid")}
+                >
+                  Paid
+                </button>
+                <button
+                  type="button"
+                  className={`btn join-item flex-1 ${paymentStatus === "pending" ? "btn-warning" : "btn-outline"}`}
+                  onClick={() => setPaymentStatus("pending")}
+                >
+                  Pending
+                </button>
+              </div>
+            </label>
+            <label className="form-control">
+              <span className="label-text mb-1">Payment Mode</span>
+              <select
+                className="select select-bordered"
+                value={paymentMode}
+                onChange={(e) => setPaymentMode(e.target.value)}
+              >
+                <option value="cash">Cash</option>
+                <option value="upi">UPI</option>
+                <option value="netbanking">Netbanking</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
         {/* Action Buttons */}
         <div className="flex gap-3">
           <button
@@ -476,12 +540,26 @@ const ManualBookings = () => {
                     </div>
                   </div>
                   <div className="mt-3 pt-3 border-t border-base-300">
-                    <p className="text-xs text-base-content/60 uppercase tracking-wide font-medium">
-                      Contact Number
-                    </p>
-                    <p className="text-base-content font-medium">
-                      {slot.customerContact && slot.customerContact !== "N/A" ? slot.customerContact : "-"}
-                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                      <div>
+                        <p className="text-xs text-base-content/60 uppercase tracking-wide font-medium">Contact Number</p>
+                        <p className="text-base-content font-medium">
+                          {slot.customerContact && slot.customerContact !== "N/A" ? slot.customerContact : "-"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-base-content/60 uppercase tracking-wide font-medium">Sport</p>
+                        <p className="text-base-content font-medium capitalize">{slot.sport || "cricket"}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-base-content/60 uppercase tracking-wide font-medium">Payment</p>
+                        <p className="text-base-content font-medium capitalize">{slot.paymentStatus || "pending"}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-base-content/60 uppercase tracking-wide font-medium">Mode</p>
+                        <p className="text-base-content font-medium uppercase">{slot.paymentMode || "cash"}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}

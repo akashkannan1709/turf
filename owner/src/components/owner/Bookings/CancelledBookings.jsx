@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axiosInstance from "@hooks/useAxiosInstance";
 import { format } from "date-fns";
-import { Calendar, Clock, IndianRupee, Search, Phone, MapPin, Hash, RotateCcw, CheckCircle } from "lucide-react";
+import { Calendar, Clock, IndianRupee, Search, Phone, MapPin, Hash, RotateCcw, CheckCircle, Trash2 } from "lucide-react";
 import Avatar from "react-avatar";
 import toast from "react-hot-toast";
 
@@ -11,6 +11,7 @@ const CancelledBookings = () => {
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [updatingRefund, setUpdatingRefund] = useState({});
+  const [deletingId, setDeletingId] = useState(null);
 
   const fetchCancelledBookings = async () => {
     setLoading(true);
@@ -50,6 +51,25 @@ const CancelledBookings = () => {
       toast.error(err.response?.data?.message || "Failed to update refund status");
     } finally {
       setUpdatingRefund(prev => ({ ...prev, [bookingId]: false }));
+    }
+  };
+
+  const handleDeleteHistory = async (bookingId, bookingType) => {
+    try {
+      setDeletingId(bookingId);
+      const url = bookingType === "Manual"
+        ? `/api/owner/bookings/manual/${bookingId}`
+        : `/api/owner/bookings/${bookingId}`;
+      await axiosInstance.delete(url);
+      
+      // Remove from local state
+      setBookings(bookings.filter(b => b.id !== bookingId));
+      toast.success("History deleted successfully");
+    } catch (err) {
+      console.error("Error deleting history:", err);
+      toast.error(err.response?.data?.message || "Failed to delete history");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -185,24 +205,33 @@ const CancelledBookings = () => {
                       {booking.sport && booking.sport !== "N/A" && <span className="badge badge-info badge-outline text-xs">{booking.sport}</span>}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={booking.refunded}
-                        onChange={() => handleRefundToggle(booking.id, booking.refunded, booking.bookingType)}
-                        disabled={updatingRefund[booking.id]}
-                        className="checkbox checkbox-sm"
-                      />
-                      <label className="text-sm">
-                        {booking.refunded ? (
-                          <>
-                            <CheckCircle size={14} className="inline mr-1 text-success" />
-                            Refunded
-                          </>
-                        ) : (
-                          "Mark as Refunded"
-                        )}
-                      </label>
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={booking.refunded}
+                          onChange={() => handleRefundToggle(booking.id, booking.refunded, booking.bookingType)}
+                          disabled={updatingRefund[booking.id]}
+                          className="checkbox checkbox-sm"
+                        />
+                        <label className="text-sm">
+                          {booking.refunded ? (
+                            <>
+                              <CheckCircle size={14} className="inline mr-1 text-success" />
+                              Refunded
+                            </>
+                          ) : (
+                            "Mark as Refunded"
+                          )}
+                        </label>
+                      </div>
+                      <button 
+                        onClick={() => handleDeleteHistory(booking.id, booking.bookingType)}
+                        className="btn btn-error btn-xs btn-outline"
+                        disabled={deletingId === booking.id}
+                      >
+                        {deletingId === booking.id ? "..." : "Delete"}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -225,6 +254,7 @@ const CancelledBookings = () => {
                     <th>Price</th>
                     <th>Type</th>
                     <th className="text-center text-lg text-success">✓ Refund Status</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -284,6 +314,20 @@ const CancelledBookings = () => {
                             title={booking.refunded ? "Mark as not refunded" : "Mark as refunded"}
                           />
                         </div>
+                      </td>
+                      <td>
+                        <button
+                          onClick={() => handleDeleteHistory(booking.id, booking.bookingType)}
+                          className="btn btn-ghost btn-sm text-error"
+                          disabled={deletingId === booking.id}
+                          title="Delete history"
+                        >
+                          {deletingId === booking.id ? (
+                            <span className="loading loading-spinner loading-xs"></span>
+                          ) : (
+                            <Trash2 size={20} />
+                          )}
+                        </button>
                       </td>
                     </tr>
                   ))}

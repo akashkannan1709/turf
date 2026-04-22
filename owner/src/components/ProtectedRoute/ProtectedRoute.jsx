@@ -9,7 +9,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (requiredRole && role !== requiredRole) {
+  if (requiredRole && ![].concat(requiredRole).includes(role)) {
     return <Navigate to="/" replace />;
   }
 

@@ -38,10 +38,15 @@ const useTurfManagement = () => {
       // Check if there's a file object (image) in the data
       const hasImageFile = updatedTurf.image instanceof File;
       
-      let formData;
+      console.log("📝 [useTurfManagement] Editing turf:", turfId);
+      console.log("📋 Has image file:", hasImageFile);
+      console.log("🏏 Sports being sent:", updatedTurf.sportTypes);
+      
+      let response;
+      
       if (hasImageFile) {
         // Use FormData for multipart/form-data when image is present
-        formData = new FormData();
+        const formData = new FormData();
         
         // Add all fields except image first
         Object.keys(updatedTurf).forEach((key) => {
@@ -63,7 +68,9 @@ const useTurfManagement = () => {
           }
         });
 
-        const response = await axiosInstance.put(
+        console.log("📤 Sending as FormData");
+
+        response = await axiosInstance.put(
           `/api/owner/turf/${turfId}`,
           formData,
           {
@@ -72,17 +79,43 @@ const useTurfManagement = () => {
             },
           }
         );
-        setTurfs(response.data.allTurfs);
       } else {
         // Use JSON for regular updates without image
-        const response = await axiosInstance.put(
+        // When sending as JSON, need to format sportTypes as it might come
+        const jsonData = {
+          ...updatedTurf,
+          sportTypes: Array.isArray(updatedTurf.sportTypes) 
+            ? updatedTurf.sportTypes 
+            : updatedTurf.sportTypes ? [updatedTurf.sportTypes] : []
+        };
+        
+        console.log("📤 Sending as JSON with data:", {
+          ...jsonData,
+          image: jsonData.image ? "[File Object]" : undefined
+        });
+        
+        response = await axiosInstance.put(
           `/api/owner/turf/${turfId}`,
-          updatedTurf
+          jsonData
         );
-        setTurfs(response.data.allTurfs);
       }
+
+      console.log("✅ [Response] Status:", response.status);
+      console.log("✅ [Response] Success:", response.data.success);
+      if (response.data.updatedTurf) {
+        console.log("✅ [Response] Saved sports:", response.data.updatedTurf.sportTypes);
+      }
+      console.log("📊 All turfs in response:", response.data.allTurfs?.length);
+
+      // Update state with all turfs
+      setTurfs(response.data.allTurfs);
+      setError(null);
+      
     } catch (error) {
-      console.log(error, "error in edit turf");
+      console.error("❌ [Error] Failed to edit turf:", error.message);
+      if (error.response?.data) {
+        console.error("❌ [Error] Response data:", error.response.data);
+      }
       setError(error.response?.data?.message || "Failed to edit turf");
     }
   };

@@ -10,11 +10,12 @@ const DateSelection = ({ selectedDate, handleDateChange }) => {
   return (
     <div className="flex flex-col space-y-4 mb-6">
       {/* Calendar Grid */}
-      <div className="overflow-x-auto bg-white p-4 rounded-lg border border-gray-200">
+      <div className="overflow-x-auto bg-base-100 p-4 rounded-lg border border-base-300">
         {/* Days Header */}
-        <div className="flex gap-2 mb-4">
+        <div className="flex gap-2 mb-4 pb-4">
           {days.map((date, idx) => {
             const isToday = isSameDay(date, today);
+            const isSelected = isSameDay(date, selectedDate);
             const dayName = dayNames[date.getDay()];
             const day = format(date, "d");
             const month = format(date, "MMM");
@@ -23,17 +24,16 @@ const DateSelection = ({ selectedDate, handleDateChange }) => {
               <button
                 key={idx}
                 onClick={() => handleDateChange(date)}
-                className={`flex flex-col items-center justify-center p-2 rounded min-w-20 transition-all ${
-                  isToday
-                    ? "bg-gray-700 text-white"
-                    : isSameDay(date, selectedDate)
+                className={`flex flex-col items-center justify-center p-2 rounded-lg min-w-20 transition-all ${
+                  isSelected
                     ? "bg-green-600 text-white border-2 border-green-700"
-                    : "bg-gray-100 hover:bg-gray-200"
+                    : isToday
+                    ? "bg-gray-700 text-white border"
+                    : "bg-base-200 text-base-content hover:bg-base-300 border border-base-300"
                 }`}
               >
-                {isToday && (
-                  <span className="text-xs font-bold mb-1">TODAY</span>
-                )}
+                {isToday && !isSelected && <span className="text-xs font-bold mb-1">TODAY</span>}
+                {isSelected && <span className="text-xs font-bold mb-1">SELECTED</span>}
                 <span className="text-xs font-semibold">{dayName}</span>
                 <span className="text-lg font-bold">{day}</span>
                 <span className="text-xs">{month}</span>
@@ -42,13 +42,6 @@ const DateSelection = ({ selectedDate, handleDateChange }) => {
           })}
         </div>
       </div>
-
-      {/* Current Selection Display */}
-      {/* <div className="flex items-center justify-center p-3 bg-blue-50 rounded-lg border border-blue-200">
-        <span className="text-sm">
-          <strong>Selected Date:</strong> {format(selectedDate, "EEEE, dd MMMM yyyy")}
-        </span>
-      </div> */}
     </div>
   );
 };

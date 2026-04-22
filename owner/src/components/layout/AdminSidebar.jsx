@@ -10,6 +10,9 @@ import {
   UserPlus,
   ChevronDown,
   ChevronUp,
+  Calendar,
+  XCircle,
+  Plus,
 } from "lucide-react";
 
 const AdminSidebar = ({ isOpen, toggleSidebar, className }) => {
@@ -18,18 +21,21 @@ const AdminSidebar = ({ isOpen, toggleSidebar, className }) => {
 
   const navItems = [
     { to: "/admin", label: "Dashboard", icon: Home },
-    {
-      label: "Owner Requests",
-      icon: UserPlus,
-      subItems: [
-        { to: "/admin/owner-requests/new", label: "New Requests" },
-        { to: "/admin/owner-requests/rejected", label: "Rejected Requests" },
-      ],
-    },
+    // {
+    //   label: "Owner Requests",
+    //   icon: UserPlus,
+    //   subItems: [
+    //     { to: "/admin/owner-requests/new", label: "New Requests" },
+    //     { to: "/admin/owner-requests/rejected", label: "Rejected Requests" },
+    //   ],
+    // },
     { to: "/admin/users", label: "Users", icon: Users },
-    { to: "/admin/owners", label: "Owners", icon: Building },
-    { to: "/admin/turfs", label: "Turfs", icon: MapPin },
+    // { to: "/admin/owners", label: "Owners", icon: Building },
+    // { to: "/admin/turfs", label: "Turfs", icon: MapPin },
     { to: "/admin/transactions", label: "Transactions", icon: DollarSign },
+    { to: "/admin/bookings", label: "Bookings", icon: Calendar },
+    { to: "/admin/bookings/cancelled", label: "Cancelled Bookings", icon: XCircle },
+    { to: "/admin/bookings/manual", label: "Manual Booking", icon: Plus },
   ];
 
   const toggleOwnerRequests = () => {
@@ -108,7 +114,7 @@ const AdminSidebar = ({ isOpen, toggleSidebar, className }) => {
           min-h-screen`}
     >
       <div className="flex items-center justify-between p-4 border-b">
-        <span className="text-xl font-semibold">Admin Dashboard</span>
+        <span className="text-xl font-semibold">Owner Console</span>
         <button onClick={toggleSidebar} className="lg:hidden">
           <X size={24} />
         </button>

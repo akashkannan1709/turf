@@ -2,6 +2,7 @@ import { Router } from "express"
 
 import turfRouter from "./turf.routes.js"
 import dashboardRouter from "./dashboard.routes.js";
+import revenueRouter from "./revenue.routes.js";
 import transactionRouter from "./transaction.routes.js"
 import userManagementRouter from "./userManagement.routes.js"
 import ownerRequestRouter from "./requestManagement.routes.js"
@@ -15,6 +16,7 @@ adminRouter.use("/users", verifyAdminToken, userManagementRouter);
 adminRouter.use("/owners", verifyAdminToken, ownerManagementRouter);
 adminRouter.use("/turfs", verifyAdminToken, turfRouter);
 adminRouter.use("/dashboard", verifyAdminToken, dashboardRouter);
+adminRouter.use("/revenue", verifyAdminToken, revenueRouter);
 adminRouter.use("/transactions", verifyAdminToken, transactionRouter);
 
 export default adminRouter;

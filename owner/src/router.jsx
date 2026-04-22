@@ -22,8 +22,6 @@ import {
 //  all the components that are used in the admin dashboard
 import {
   UserManagement,
-  NewOwnerRequests,
-  RejectedOwnerRequests,
   AdminDashboard,
   OwnerViewer,
   TurfList,
@@ -59,21 +57,13 @@ const router = createBrowserRouter([
   {
     path: "/admin",
     element: (
-      <ProtectedRoute requiredRole="admin">
+      <ProtectedRoute requiredRole={["admin", "reception"]}>
         <AdminLayout />
       </ProtectedRoute>
     ),
     children: [
       { index: true, element: <AdminDashboard /> },
-      {
-        path: "owner-requests",
-        children: [
-          { path: "new", element: <NewOwnerRequests /> },
-          { path: "rejected", element: <RejectedOwnerRequests /> },
-        ],
-      },
-      { path: "users", element: <UserManagement /> },
-      {
+      { path: "users", element: <UserManagement /> },      {
         path: "owners",
         children: [
           { path: "", element: <OwnerViewer /> },
@@ -83,6 +73,9 @@ const router = createBrowserRouter([
 
       { path: "turfs", element: <AllTurf /> },
       { path: "transactions", element: <TransactionSection /> },
+      { path: "bookings", element: <OwnerBookings /> },
+      { path: "bookings/cancelled", element: <CancelledBookings /> },
+      { path: "bookings/manual", element: <OwnerOfflineBookings /> },
     ],
   },
   {

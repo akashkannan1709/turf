@@ -43,7 +43,7 @@ const useLoginForm = () => {
       dispatch(login({token:result.token,role:result.role}));
       if(result.role === "owner") {
         navigate("/owner");
-      }else if(result.role === "admin") {
+      }else if(result.role === "admin" || result.role === "reception") {
         navigate("/admin");
       }
        axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;

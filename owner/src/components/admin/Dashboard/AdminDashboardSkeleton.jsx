@@ -14,7 +14,7 @@ const AdminDashboardSkeleton = () => {
     <div className="min-h-screen bg-base-200 p-4">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-4xl font-bold mb-8 text-center lg:text-left">
-          Admin Dashboard
+          Onwer Dashboard
         </h1>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">

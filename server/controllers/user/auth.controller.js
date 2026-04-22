@@ -60,3 +60,59 @@ export const loginUser = async (req, res) => {
     return res.status(400).json({ success: false, message: err.message });
   }
 };
+
+export const getProfile = async (req, res) => {
+  try {
+    const userId = req.user.user;
+    const user = await User.findById(userId).select("-password").populate('bookings');
+    
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const userData = user.toObject();
+    userData.totalBookings = user.bookings?.length || 0;
+
+    return res.status(200).json({ 
+      success: true, 
+      message: "Profile fetched successfully",
+      userData 
+    });
+  } catch (err) {
+    console.log(chalk.red(err.message));
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+export const updateProfile = async (req, res) => {
+  try {
+    const userId = req.user.user;
+    const { name, email, phone } = req.body;
+
+    if (!name || !email || !phone) {
+      return res.status(400).json({ 
+        success: false, 
+        message: "Name, email, and phone are required" 
+      });
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { name, email, phone },
+      { new: true }
+    ).select("-password");
+
+    if (!updatedUser) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    return res.status(200).json({ 
+      success: true, 
+      message: "Profile updated successfully",
+      userData: updatedUser 
+    });
+  } catch (err) {
+    console.log(chalk.red(err.message));
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};

@@ -20,9 +20,17 @@ const verifyOwnerToken = async (req, res, next) => {
           message: "Invalid token , authorization denied",
         });
     }
-    req.owner = decoded;
-    if(req.owner.role !=="owner"){
-        return res.status(403).json({ success: false, message: "Unauthorized" });
+    
+    // Set req.owner for owner role, req.admin for admin role
+    if (decoded.role === "admin" || decoded.role === "reception") {
+      req.admin = decoded;
+    } else {
+      req.owner = decoded;
+    }
+    
+    // Allow both owner and admin roles
+    if(decoded.role !== "owner" && decoded.role !== "admin" && decoded.role !== "reception"){
+        return res.status(403).json({ success: false, message: "Unauthorized - Owner or Admin access required" });
     }
     next();
   } catch (err) {

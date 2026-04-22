@@ -74,14 +74,9 @@ export default function AuthNavbar() {
             <li>
               <Link to="/auth/booking-history" className="text-base font-semibold text-base-content/80 hover:bg-white/20">My Bookings</Link>
             </li>
-            {/* <li>
-              <NavLink
-                to="/auth/become-owner"
-                className={({ isActive }) => (isActive ? "text-accent" : "")}
-              >
-                Become an Owner
-              </NavLink>
-            </li> */}
+            <li>
+              <Link to="/auth/profile" className="text-base font-semibold text-base-content/80 hover:bg-white/20">Profile</Link>
+            </li>
           </ul>
         </div>
         <div className="navbar-end gap-2">

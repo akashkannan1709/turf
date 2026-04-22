@@ -1,6 +1,7 @@
 import Booking from "../../models/booking.model.js";
 import Turf from "../../models/turf.model.js";
 import User from "../../models/user.model.js";
+import { getRevenueSummary } from "../../services/admin/revenue.service.js";
  
 
 export const getDashboardData = async (req, res) => {
@@ -13,15 +14,12 @@ export const getDashboardData = async (req, res) => {
 
     const [
       totalBookings,
-      totalRevenue,
+      revenue,
       bookingsPerTurf,
       revenueOverTime,
     ] = await Promise.all([
       Booking.countDocuments({ turf: { $in: turfIds } }),
-      Booking.aggregate([
-        { $match: { turf: { $in: turfIds } } },
-        { $group: { _id: null, total: { $sum: "$totalPrice" } } },
-      ]),
+      getRevenueSummary({ turfIds }),
       Booking.aggregate([
         { $match: { turf: { $in: turfIds } } },
         { $group: { _id: "$turf", count: { $sum: 1 } } },
@@ -37,11 +35,34 @@ export const getDashboardData = async (req, res) => {
         { $project: { name: "$turfInfo.name", bookings: "$count" } },
       ]),
       Booking.aggregate([
-        { $match: { turf: { $in: turfIds } } },
+        {
+          $match: {
+            turf: { $in: turfIds },
+            paymentStatus: "paid",
+          },
+        },
         {
           $group: {
             _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-            revenue: { $sum: "$totalPrice" },
+            grossRevenue: {
+              $sum: "$totalPrice",
+            },
+            refundAmount: {
+              $sum: {
+                $cond: [
+                  { $eq: ["$status", "refunded"] },
+                  "$refundAmount",
+                  0,
+                ],
+              },
+            },
+          },
+        },
+        {
+          $project: {
+            grossRevenue: 1,
+            refundAmount: 1,
+            netRevenue: { $subtract: ["$grossRevenue", "$refundAmount"] },
           },
         },
         { $sort: { _id: 1 } },
@@ -66,7 +87,8 @@ export const getDashboardData = async (req, res) => {
       console.log(J4Turf, "J4Turf");
     res.json({
       totalBookings,
-      totalRevenue: totalRevenue[0]?.total || 0,
+      totalRevenue: revenue.netRevenue || 0,
+      revenue,
       totalTurfs: turfs.length,
       bookingsPerTurf,
       revenueOverTime,
