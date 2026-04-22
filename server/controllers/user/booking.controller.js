@@ -109,6 +109,9 @@ export const verifyPayment = async (req, res) => {
       razorpay_signature,
     } = req.body;
 
+    // Normalize sport to lowercase
+    const normalizedSport = sport?.toLowerCase() || 'cricket';
+
     // 1. IDEMPOTENCY CHECK: If booking exists for this order, return success immediately
     const existingBooking = await Booking.findOne({ "payment.orderId": orderId });
     if (existingBooking) {
@@ -155,38 +158,79 @@ export const verifyPayment = async (req, res) => {
     }
 
     // 3. CREATE DATA: One range-based TimeSlot
-    const timeSlot = await TimeSlot.create({
-      turf: turfId,
-      startTime: adjustedStartTime,
-      endTime: adjustedEndTime,
-    });
+    let timeSlot;
+    try {
+      timeSlot = await TimeSlot.create({
+        turf: turfId,
+        user: userId,
+        startTime: adjustedStartTime,
+        endTime: adjustedEndTime,
+        isBooked: true,
+        isOffline: false,
+        sport: normalizedSport,
+        paymentStatus: 'paid',
+        totalPrice: finalPrice,
+        status: 'active'
+      });
+      console.log("TimeSlot created successfully:", timeSlot._id);
+    } catch (tsError) {
+      console.error("TimeSlot creation error:", tsError.message);
+      throw new Error(`Failed to create time slot: ${tsError.message}`);
+    }
 
-    const QRcode = await generateQRCode(
-      finalPrice,
-      format(adjustedStartTime, "hh:mm a"),
-      format(adjustedEndTime, "hh:mm a"),
-      format(parseISO(selectedTurfDate), "d MMM yyyy"),
-      turf.name,
-      turf.location
-    );
+    let QRcode = '';
+    try {
+      QRcode = await generateQRCode(
+        finalPrice,
+        format(adjustedStartTime, "hh:mm a"),
+        format(adjustedEndTime, "hh:mm a"),
+        format(parseISO(selectedTurfDate), "d MMM yyyy"),
+        turf.name,
+        turf.location
+      );
+      console.log("QR code generated successfully");
+    } catch (qrError) {
+      console.error("QR code generation error (non-critical):", qrError.message);
+      // Continue with empty QR code, don't fail the entire booking
+      QRcode = '';
+    }
 
     // Generate unique booking ID before creating booking
     const bookingId = generateBookingId();
 
-    const booking = await Booking.create({
-      bookingId,
-      user: userId,
-      turf: turfId,
-      timeSlot: timeSlot._id,
-      sport,
-      totalPrice: finalPrice,
-      qrCode: QRcode,
-      paymentStatus: "paid",
-      status: "confirmed",
-      payment: { orderId, paymentId },
-    });
+    let booking;
+    try {
+      booking = await Booking.create({
+        bookingId,
+        user: userId,
+        turf: turfId,
+        timeSlot: timeSlot._id,
+        sport: normalizedSport,
+        totalPrice: finalPrice,
+        qrCode: QRcode,
+        paymentStatus: "paid",
+        status: "confirmed",
+        payment: { orderId, paymentId },
+      });
+      console.log("Booking created successfully:", booking._id);
+    } catch (bookingError) {
+      console.error("Booking creation error:", bookingError.message);
+      // Delete the timeSlot we created
+      try {
+        await TimeSlot.deleteOne({ _id: timeSlot._id });
+      } catch (e) {
+        console.error("Failed to cleanup timeSlot:", e.message);
+      }
+      throw new Error(`Failed to create booking: ${bookingError.message}`);
+    }
 
-    await User.findByIdAndUpdate(userId, { $push: { bookings: booking._id } });
+    try {
+      await User.findByIdAndUpdate(userId, { $push: { bookings: booking._id } });
+      console.log("User bookings array updated");
+    } catch (userError) {
+      console.error("User update error:", userError.message);
+      throw new Error(`Failed to update user bookings: ${userError.message}`);
+    }
 
     // Send Email
     try {
@@ -201,10 +245,14 @@ export const verifyPayment = async (req, res) => {
     return res.status(200).json({ success: true, message: "Booking successful!" });
   } catch (error) {
     console.error("Error in verifyPayment:", error);
+    console.error("Error stack:", error.stack);
     if (error.code === 11000) {
       return res.status(409).json({ success: false, message: "Slot already booked by another transaction" });
     }
-    return res.status(500).json({ success: false, message: "Internal Server Error" });
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
+    return res.status(500).json({ success: false, message: error.message || "Internal Server Error" });
   }
 };
 

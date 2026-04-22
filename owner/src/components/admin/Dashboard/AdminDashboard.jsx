@@ -77,11 +77,11 @@ const AdminDashboard = () => {
           {!isAdmin && <StatCard title="Total Bookings" value={data.totalBookings || 0} icon={CreditCard} className="bg-base-100" />}
           <StatCard title="Active Bookings" value={data.bookingStats?.activeBookings || 0} icon={CreditCard} className="bg-green-50" />
           <StatCard title="Cancelled Bookings" value={data.bookingStats?.cancelledBookings || 0} icon={UserX} className="bg-red-50" />
-          {isAdmin && <StatCard title="Pending Requests" value={data.pendingRequests} icon={UserPlus} className="bg-yellow-50" />}
-          {isAdmin && <StatCard title="Rejected Requests" value={data.rejectedRequests} icon={UserX} className="bg-red-50" />}
+          {/* {isAdmin && <StatCard title="Pending Requests" value={data.pendingRequests} icon={UserPlus} className="bg-yellow-50" />}
+          {isAdmin && <StatCard title="Rejected Requests" value={data.rejectedRequests} icon={UserX} className="bg-red-50" />} */}
         </div>
 
-        {isAdmin && data.refundBreakdown && data.refundBreakdown.length > 0 && (
+        {/* {isAdmin && data.refundBreakdown && data.refundBreakdown.length > 0 && (
           <div className="card bg-base-100 shadow-xl mb-8">
             <div className="card-body">
               <div className="flex items-center gap-2 mb-4">
@@ -105,7 +105,7 @@ const AdminDashboard = () => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
         {isAdmin && <div className="card bg-base-100 shadow-xl">
           <div className="card-body">

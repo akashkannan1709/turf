@@ -54,6 +54,16 @@ const Profile = () => {
 
   useEffect(() => {
     fetchProfile();
+    
+    // Refresh profile when page comes back into focus
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        fetchProfile();
+      }
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   // Depend on the token so it fetches right after login
   }, [token, user?.token]);
 
@@ -120,10 +130,10 @@ const Profile = () => {
           
           <div className="mt-3 space-y-1 w-full">
             {currentUser?.phone && (
-              <p className="text-gray-600 text-sm font-medium">📱 {currentUser.phone}</p>
+              <p className="text-gray-600 text-sm font-medium">{currentUser.phone}</p>
             )}
             {currentUser?.email && (
-              <p className="text-gray-600 text-sm font-medium">✉️ {currentUser.email}</p>
+              <p className="text-gray-600 text-sm font-medium">{currentUser.email}</p>
             )}
             {!currentUser?.phone && !currentUser?.email && (
               <p className="text-gray-400 text-sm font-medium">Phone / Email</p>
