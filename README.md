@@ -34,7 +34,7 @@ J4turf is a comprehensive turf booking application with three modules: Admin, Ow
 ### 🔐 Admin Credentials (For Demo)
 
 - **Email**: `admin@j4turf.com`  
-- **Password**: `--------`
+- **Password**: `12345678`
 
 > 🛠️ **Note**: Admin accounts are created directly in the database. The admin process involves adding an owner manually in the `owners` table and updating their `role` to `admin`.
 
