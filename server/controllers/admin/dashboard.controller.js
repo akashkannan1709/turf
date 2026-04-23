@@ -1,7 +1,6 @@
 import User from "../../models/user.model.js";
 import Turf from "../../models/turf.model.js";
 import Booking from "../../models/booking.model.js";
-import OwnerRequest from "../../models/ownerRequest.model.js";
 import Owner from "../../models/owner.model.js";
 import { getRevenueSummary } from "../../services/admin/revenue.service.js";
 import { getBookingSummary } from "../../services/bookingSummary.service.js";
@@ -9,7 +8,7 @@ import chalk from "chalk";
 
 const getDashboard = async (req, res) => {
   try {
-    console.log("[DASHBOARD API] Request received");
+    // console.log("[DASHBOARD API] Request received");
     console.log("   Admin ID:", req.admin?.id);
     console.log("   Admin Role:", req.admin?.role);
 
@@ -17,12 +16,12 @@ const getDashboard = async (req, res) => {
     const totalOwners = await Owner.countDocuments({ role: "owner" });
     const totalTurfs = await Turf.countDocuments();
     const totalBookings = await Booking.countDocuments();
-    const pendingRequests = await OwnerRequest.countDocuments({
-      status: "pending",
-    });
-    const rejectedRequests = await OwnerRequest.countDocuments({
-      status: "rejected",
-    });
+    // const pendingRequests = await OwnerRequest.countDocuments({
+    //   status: "pending",
+    // });
+    // const rejectedRequests = await OwnerRequest.countDocuments({
+    //   status: "rejected",
+    // });
 
     console.log("[COUNTS]");
     console.log("   Total Users:", totalUsers);
