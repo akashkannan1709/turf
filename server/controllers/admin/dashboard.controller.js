@@ -96,8 +96,8 @@ const getDashboard = async (req, res) => {
       totalOwners,
       totalTurfs,
       totalBookings: bookingSummary.totalBookings,
-      pendingRequests,
-      rejectedRequests,
+      // pendingRequests,
+      // rejectedRequests,
       ...(isAdmin && { revenue: {
         grossRevenue: revenue.grossRevenue,
         refundsAmount: revenue.refundAmount,
