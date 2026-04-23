@@ -33,8 +33,8 @@ J4turf is a comprehensive turf booking application with three modules: Admin, Ow
 
 ### 🔐 Admin Credentials (For Demo)
 
-- **Email**: `thanush8072@gmail.com`  
-- **Password**: `12345678`
+- **Email**: `admin@j4turf.com`  
+- **Password**: `--------`
 
 > 🛠️ **Note**: Admin accounts are created directly in the database. The admin process involves adding an owner manually in the `owners` table and updating their `role` to `admin`.
 
@@ -54,7 +54,7 @@ J4turf is a comprehensive turf booking application with three modules: Admin, Ow
 
 1. Clone the repository
    ```bash
-   git clone https://github.com/RijoKsd/TurfSpot.git
+   git clone https://github.com/Thanush656/j4turf-main.git
    ```
 2. Install dependencies for both client and server
    ```bash
