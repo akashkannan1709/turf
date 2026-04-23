@@ -44,10 +44,6 @@ const TurfManagement = () => {
       ) : (
         <div className="container mx-auto px-4 py-8">
           <h1 className="text-3xl font-bold mb-3 text-center">Venue Management</h1>
-          <p className="mb-8 text-center text-sm text-gray-500">
-            This product is positioned as a single-turf venue app.
-          </p>
-
           {isLoading ? (
             <div className="grid grid-cols-1 gap-6 max-w-xl mx-auto">
               {[...Array(1)].map((_, index) => (
