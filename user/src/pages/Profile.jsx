@@ -31,6 +31,10 @@ const Profile = () => {
   const reduxUser = user?.user || user;
   const currentUser = liveUser || reduxUser;
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const fetchProfile = async () => {
     try {
       if (!token && !user?.token) return;
