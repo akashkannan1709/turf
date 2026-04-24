@@ -11,7 +11,8 @@ const authSlice = createSlice({
   reducers: {
     login: (state, action) => {
       state.isLoggedIn = true;
-      state.token = action.payload;
+      state.token = action.payload.token;
+      state.user = action.payload.user || null;
     },
     logout: (state) => {
       state.isLoggedIn = false;
