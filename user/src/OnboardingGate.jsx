@@ -2,13 +2,20 @@ import { useEffect, useState } from "react";
 import SplashScreen from "./screens/SplashScreen";
 import IntroScreen from "./screens/IntroScreen";
 
-const SPLASH_STORAGE_KEY = "hasSeenSplash_v2";
+const SPLASH_STORAGE_KEY = "hasSeenSplash";
+const ONBOARDING_VERSION = "v3";
+const ALWAYS_SHOW_ONBOARDING_IN_DEV = import.meta.env.DEV;
 
 const OnboardingGate = ({ children }) => {
   const [stage, setStage] = useState("loading");
 
   useEffect(() => {
-    const hasSeenSplash = localStorage.getItem(SPLASH_STORAGE_KEY) === "true";
+    if (ALWAYS_SHOW_ONBOARDING_IN_DEV) {
+      setStage("splash");
+      return;
+    }
+
+    const hasSeenSplash = localStorage.getItem(SPLASH_STORAGE_KEY) === ONBOARDING_VERSION;
     setStage(hasSeenSplash ? "app" : "splash");
   }, []);
 
@@ -42,7 +49,7 @@ const OnboardingGate = ({ children }) => {
       <div className="onboarding-stage">
         <IntroScreen
           onGetStarted={() => {
-            localStorage.setItem(SPLASH_STORAGE_KEY, "true");
+            localStorage.setItem(SPLASH_STORAGE_KEY, ONBOARDING_VERSION);
             setStage("app");
           }}
         />
