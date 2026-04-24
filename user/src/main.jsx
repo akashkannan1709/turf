@@ -13,12 +13,12 @@ import OnboardingGate from "./OnboardingGate"
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <OnboardingGate>
+      <OnboardingGate>
+        <PersistGate loading={<div className="min-h-screen bg-[#09b458]" />} persistor={persistor}>
           <RouterProvider router={router} />
           <Toaster position="bottom-center" duration={500} />
-        </OnboardingGate>
-      </PersistGate>
+        </PersistGate>
+      </OnboardingGate>
     </Provider>
   </React.StrictMode>
 );
