@@ -23,9 +23,15 @@ export const registerUser = async (req, res) => {
     const newUser = new User({ name, email, phone, password: hashedPassword });
     await newUser.save();
     const token = generateUserToken(newUser._id);
+    const userData = {
+      _id: newUser._id,
+      name: newUser.name,
+      email: newUser.email,
+      phone: newUser.phone,
+    };
     return res
       .status(201)
-      .json({ success: true, message: "User created successfully", token });
+      .json({ success: true, message: "User created successfully", token, user: userData });
   } catch (err) {
     console.log(chalk.red(err.message));
     return res.status(400).json({ success: false, message: err.message });
@@ -52,11 +58,74 @@ export const loginUser = async (req, res) => {
         .json({ success: false, message: "Incorrect password" });
     }
     const token = generateUserToken(user._id);
+    const userData = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+    };
     return res
       .status(200)
-      .json({ success: true, message: "Login successful", token });
+      .json({ success: true, message: "Login successful", token, user: userData });
   } catch (err) {
     console.log(chalk.red(err.message));
     return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+export const getUserProfile = async (req, res) => {
+  try {
+    const userId = req.user?.user || req.user?.id;
+    const user = await User.findById(userId).select("name email phone bookings");
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      userData: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        totalBookings: user.bookings?.length || 0,
+      },
+    });
+  } catch (err) {
+    console.log(chalk.red(err.message));
+    return res.status(500).json({ success: false, message: "Error fetching profile" });
+  }
+};
+
+export const updateUserProfile = async (req, res) => {
+  try {
+    const userId = req.user?.user || req.user?.id;
+    const { name, email, phone } = req.body;
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { name, email, phone },
+      { new: true, runValidators: true }
+    ).select("name email phone bookings");
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      userData: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        totalBookings: user.bookings?.length || 0,
+      },
+    });
+  } catch (err) {
+    console.log(chalk.red(err.message));
+    return res.status(500).json({ success: false, message: err.message });
   }
 };

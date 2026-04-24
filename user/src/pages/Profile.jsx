@@ -36,9 +36,7 @@ const Profile = () => {
     try {
       if (!token && !user?.token) return;
       
-      const response = await axiosInstance.get('/api/user/getprofile', {
-        headers: { token: token || user?.token },
-      });
+      const response = await axiosInstance.get('/api/user/getprofile');
       
       if (response.data.success) {
         const userData = response.data.userData;
@@ -75,9 +73,7 @@ const Profile = () => {
     e.preventDefault();
     setIsUpdating(true);
     try {
-      const response = await axiosInstance.post('/api/user/update-profile', editFormData, {
-        headers: { token: token || user?.token },
-      });
+      const response = await axiosInstance.post('/api/user/update-profile', editFormData);
       
       if (response.data.success) {
         toast.success("Profile Updated");
