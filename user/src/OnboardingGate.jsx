@@ -8,21 +8,6 @@ const LAUNCH_SPLASH_SESSION_KEY = "hasSeenLaunchSplash";
 const ONBOARDING_VERSION = "v3";
 const ALWAYS_SHOW_ONBOARDING_IN_DEV = import.meta.env.DEV;
 
-const isWrappedAppLaunch = () => {
-  if (typeof window === "undefined" || typeof navigator === "undefined") {
-    return false;
-  }
-
-  const userAgent = navigator.userAgent || "";
-  const isAndroidWebView = /Android/i.test(userAgent) && /; wv\)/i.test(userAgent);
-  const isStandaloneDisplay =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(display-mode: standalone)").matches;
-  const openedFromAndroidApp = document.referrer.startsWith("android-app://");
-
-  return isAndroidWebView || isStandaloneDisplay || openedFromAndroidApp;
-};
-
 const OnboardingGate = ({ children }) => {
   const [stage, setStage] = useState("loading");
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
@@ -35,11 +20,11 @@ const OnboardingGate = ({ children }) => {
     }
 
     const hasSeenSplash = safeStorage.getItem(SPLASH_STORAGE_KEY) === ONBOARDING_VERSION;
-    const shouldShowLaunchSplash = isWrappedAppLaunch() && safeSessionStorage.getItem(LAUNCH_SPLASH_SESSION_KEY) !== "true";
+    const hasSeenLaunchSplash = safeSessionStorage.getItem(LAUNCH_SPLASH_SESSION_KEY) === "true";
 
     setHasCompletedOnboarding(hasSeenSplash);
 
-    if (shouldShowLaunchSplash) {
+    if (!hasSeenLaunchSplash) {
       safeSessionStorage.setItem(LAUNCH_SPLASH_SESSION_KEY, "true");
       setStage("splash");
       return;
