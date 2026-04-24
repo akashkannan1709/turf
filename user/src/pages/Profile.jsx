@@ -38,15 +38,9 @@ const Profile = () => {
   const fetchProfile = async () => {
     try {
       if (!token && !user?.token) return;
-      
-<<<<<<< HEAD
+
       const response = await axiosInstance.get('/api/user/getprofile');
-=======
-      const response = await axiosInstance.get('/api/user/auth/getprofile', {
-        headers: { Authorization: `Bearer ${token || user?.token}` },
-      });
->>>>>>> 43cccd59537baf64bd1edbfcdb434b75fb3f584f
-      
+
       if (response.data.success) {
         const userData = response.data.userData;
         setLiveUser(userData);
@@ -92,14 +86,9 @@ const Profile = () => {
     e.preventDefault();
     setIsUpdating(true);
     try {
-<<<<<<< HEAD
+
       const response = await axiosInstance.post('/api/user/update-profile', editFormData);
-=======
-      const response = await axiosInstance.post('/api/user/auth/update-profile', editFormData, {
-        headers: { Authorization: `Bearer ${token || user?.token}` },
-      });
->>>>>>> 43cccd59537baf64bd1edbfcdb434b75fb3f584f
-      
+
       if (response.data.success) {
         toast.success("Profile Updated");
         setIsEditModalOpen(false);
