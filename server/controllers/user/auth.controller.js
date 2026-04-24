@@ -116,3 +116,6 @@ export const updateProfile = async (req, res) => {
     return res.status(400).json({ success: false, message: err.message });
   }
 };
+
+export const getUserProfile = getProfile;
+export const updateUserProfile = updateProfile;
