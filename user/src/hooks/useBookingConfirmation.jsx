@@ -80,7 +80,7 @@ const useBookingConfirmation = (
         startTime: startTimeISO,
         endTime: endTimeISO,
         selectedTurfDate,
-        sport: selectedSport,
+        sport: selectedSport?.toLowerCase() || 'cricket',
         paymentId: razorpayResponse.razorpay_payment_id,
         orderId: razorpayResponse.razorpay_order_id,
         razorpay_signature: razorpayResponse.razorpay_signature,

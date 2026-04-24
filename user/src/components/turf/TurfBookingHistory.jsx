@@ -2,16 +2,18 @@ import { Clock, MapPin, IndianRupee, Calendar, Hash, Trash2, CheckCircle } from 
 import useBookingHistory from "../../hooks/useBookingHistory";
 import TurfBookingHistorySkeleton from "../../components/ui/TurfBookingHistorySkeleton";
 import axiosInstance from "../../hooks/useAxiosInstance";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 
 const TurfBookingHistory = () => {
   const { loading, bookings, fetchBookings } = useBookingHistory();
   const [cancelling, setCancelling] = useState(null);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const handleCancelBooking = async (bookingId) => {
-    if (!window.confirm("Are you sure you want to cancel this booking?")) return;
-    
     try {
       setCancelling(bookingId);
       await axiosInstance.post(`/api/user/bookings/${bookingId}/cancel`);
@@ -31,7 +33,7 @@ const TurfBookingHistory = () => {
   return (
     <div className="container mx-auto p-4 bg-base-200 min-h-screen mt-10 mb-20">
       <h1 className="text-3xl font-bold text-center mb-8">
-        Your Turf Booking History
+        Your Bookings
       </h1>
       <div className="space-y-6 mx-auto lg:w-1/2">
         {bookings.map((booking) => (
@@ -40,8 +42,8 @@ const TurfBookingHistory = () => {
             className="card bg-base-100 shadow-xl animate-bounce-fade-in"
           >
             <div className="card-body ">
-              <div className="flex justify-between items-start gap-2">
-                <h2 className="card-title text-2xl mb-4">{booking.turf.name}</h2>
+              <div className="flex flex-col md:flex-row md:justify-between items-start gap-3 mb-4">
+                <h2 className="card-title text-2xl m-0">{booking.turf.name}</h2>
                 <div className="flex gap-2 flex-wrap">
                   <div className="badge badge-warning font-bold text-sm">
                     <Hash size={14} className="mr-1" />
@@ -86,7 +88,7 @@ const TurfBookingHistory = () => {
                     <p className="badge badge-info">Offline Booking</p>
                   )}
                 </div>
-                {booking.bookingType === 'online' && booking.qrCode && (
+                {/* {booking.bookingType === 'online' && booking.qrCode && (
                   <div className="flex flex-col justify-center items-center">
                     <img
                       src={booking.qrCode}
@@ -95,24 +97,19 @@ const TurfBookingHistory = () => {
                     />
                     <p className="text-sm text-gray-500">Scan for details</p>
                   </div>
-                )}
+                )} */}
               </div>
-              <div className="flex justify-center mt-4">
-                {booking.status === 'active' && (
+              {(booking.status === 'active' || booking.status === 'confirmed' || booking.status === 'rescheduled') && (
+                <div className="flex justify-center mt-4">
                   <button
                     className="btn bg-red-400 text-black"
                     onClick={() => handleCancelBooking(booking._id)}
                     disabled={cancelling === booking._id}
-                  > Cancel Order
+                  > Cancel booking
                     {cancelling === booking._id ? "Cancelling..." : <Trash2 size={18} />}
                   </button>
-                )}
-                {booking.status === 'cancelled' && (
-                  <div className="btn btn-error btn-outline btn-disabled opacity-60 cursor-not-allowed">
-                    <Trash2 size={18} />
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         ))}

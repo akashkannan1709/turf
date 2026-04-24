@@ -17,7 +17,7 @@ app.use(cors());
 app.use("/api", rootRouter);
 
 app.get("/", (req, res) => {
-  res.send("Hello World!");
+  res.send("API is running...");
 });
 
 

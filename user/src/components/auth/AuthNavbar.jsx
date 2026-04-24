@@ -54,7 +54,7 @@ export default function AuthNavbar() {
               </li> */}
             {/* </ul>
           </div> */}
-          <Link to="/auth" className="btn btn-ghost normal-case flex items-center gap-2 h-auto px-1 text-[1.45rem] font-extrabold tracking-[0.01em] text-slate-800 hover:bg-white/20">
+          <Link to="/auth" className="btn btn-ghost normal-case flex items-center gap-2 h-auto px-1 text-[1.45rem] font-extrabold tracking-[0.01em] text-base-content hover:bg-white/20">
             <img
               src="/logo.png"
               alt="Arena"
@@ -74,14 +74,9 @@ export default function AuthNavbar() {
             <li>
               <Link to="/auth/booking-history" className="text-base font-semibold text-base-content/80 hover:bg-white/20">My Bookings</Link>
             </li>
-            {/* <li>
-              <NavLink
-                to="/auth/become-owner"
-                className={({ isActive }) => (isActive ? "text-accent" : "")}
-              >
-                Become an Owner
-              </NavLink>
-            </li> */}
+            <li>
+              <Link to="/auth/profile" className="text-base font-semibold text-base-content/80 hover:bg-white/20">Profile</Link>
+            </li>
           </ul>
         </div>
         <div className="navbar-end gap-2">
