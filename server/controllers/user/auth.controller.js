@@ -23,15 +23,9 @@ export const registerUser = async (req, res) => {
     const newUser = new User({ name, email, phone, password: hashedPassword });
     await newUser.save();
     const token = generateUserToken(newUser._id);
-    const userData = {
-      _id: newUser._id,
-      name: newUser.name,
-      email: newUser.email,
-      phone: newUser.phone,
-    };
     return res
       .status(201)
-      .json({ success: true, message: "User created successfully", token, user: userData });
+      .json({ success: true, message: "User created successfully", token });
   } catch (err) {
     console.log(chalk.red(err.message));
     return res.status(400).json({ success: false, message: err.message });
@@ -58,86 +52,67 @@ export const loginUser = async (req, res) => {
         .json({ success: false, message: "Incorrect password" });
     }
     const token = generateUserToken(user._id);
-    const userData = {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-    };
     return res
       .status(200)
-      .json({ success: true, message: "Login successful", token, user: userData });
+      .json({ success: true, message: "Login successful", token });
   } catch (err) {
     console.log(chalk.red(err.message));
     return res.status(400).json({ success: false, message: err.message });
   }
 };
 
-const buildUserProfilePayload = (user) => ({
-  _id: user._id,
-  name: user.name,
-  email: user.email,
-  phone: user.phone,
-  bookings: user.bookings || [],
-  totalBookings: user.bookings?.length || 0,
-});
-
-const resolveUserId = (req) => req.user?.user || req.user?.id;
-
-const handleGetProfile = async (req, res) => {
+export const getProfile = async (req, res) => {
   try {
-    const userId = resolveUserId(req);
-    const user = await User.findById(userId).select("name email phone bookings").populate("bookings");
-
+    const userId = req.user.user;
+    const user = await User.findById(userId).select("-password").populate('bookings');
+    
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    return res.status(200).json({
-      success: true,
+    const userData = user.toObject();
+    userData.totalBookings = user.bookings?.length || 0;
+
+    return res.status(200).json({ 
+      success: true, 
       message: "Profile fetched successfully",
-      userData: buildUserProfilePayload(user),
+      userData 
     });
   } catch (err) {
     console.log(chalk.red(err.message));
-    return res.status(500).json({ success: false, message: "Error fetching profile" });
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
 
-const handleUpdateProfile = async (req, res) => {
+export const updateProfile = async (req, res) => {
   try {
-    const userId = resolveUserId(req);
+    const userId = req.user.user;
     const { name, email, phone } = req.body;
 
     if (!name || !email || !phone) {
-      return res.status(400).json({
-        success: false,
-        message: "Name, email, and phone are required",
+      return res.status(400).json({ 
+        success: false, 
+        message: "Name, email, and phone are required" 
       });
     }
 
-    const user = await User.findByIdAndUpdate(
+    const updatedUser = await User.findByIdAndUpdate(
       userId,
       { name, email, phone },
-      { new: true, runValidators: true }
-    ).select("name email phone bookings").populate("bookings");
+      { new: true }
+    ).select("-password");
 
-    if (!user) {
+    if (!updatedUser) {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    return res.status(200).json({
-      success: true,
+    return res.status(200).json({ 
+      success: true, 
       message: "Profile updated successfully",
-      userData: buildUserProfilePayload(user),
+      userData: updatedUser 
     });
   } catch (err) {
     console.log(chalk.red(err.message));
-    return res.status(500).json({ success: false, message: err.message });
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
-
-export const getUserProfile = handleGetProfile;
-export const getProfile = handleGetProfile;
-export const updateUserProfile = handleUpdateProfile;
-export const updateProfile = handleUpdateProfile;
