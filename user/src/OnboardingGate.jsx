@@ -1,36 +1,16 @@
 import { useEffect, useState } from "react";
 import SplashScreen from "./screens/SplashScreen";
 import IntroScreen from "./screens/IntroScreen";
-import { safeSessionStorage, safeStorage } from "./utils/safeStorage";
+import { safeStorage } from "./utils/safeStorage";
 
-const SPLASH_STORAGE_KEY = "hasSeenSplash";
-const LAUNCH_SPLASH_SESSION_KEY = "hasSeenLaunchSplash";
-const ONBOARDING_VERSION = "v3";
-const ALWAYS_SHOW_ONBOARDING_IN_DEV = import.meta.env.DEV;
+const VISITED_STORAGE_KEY = "visited";
 
 const OnboardingGate = ({ children }) => {
   const [stage, setStage] = useState("loading");
-  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
 
   useEffect(() => {
-    if (ALWAYS_SHOW_ONBOARDING_IN_DEV) {
-      setHasCompletedOnboarding(false);
-      setStage("splash");
-      return;
-    }
-
-    const hasSeenSplash = safeStorage.getItem(SPLASH_STORAGE_KEY) === ONBOARDING_VERSION;
-    const hasSeenLaunchSplash = safeSessionStorage.getItem(LAUNCH_SPLASH_SESSION_KEY) === "true";
-
-    setHasCompletedOnboarding(hasSeenSplash);
-
-    if (!hasSeenLaunchSplash) {
-      safeSessionStorage.setItem(LAUNCH_SPLASH_SESSION_KEY, "true");
-      setStage("splash");
-      return;
-    }
-
-    setStage(hasSeenSplash ? "app" : "splash");
+    const isFirstTime = safeStorage.getItem(VISITED_STORAGE_KEY) !== "true";
+    setStage(isFirstTime ? "splash" : "app");
   }, []);
 
   useEffect(() => {
@@ -53,7 +33,7 @@ const OnboardingGate = ({ children }) => {
   if (stage === "splash") {
     return (
       <div className="onboarding-stage">
-        <SplashScreen onContinue={() => setStage(hasCompletedOnboarding ? "app" : "intro")} />
+        <SplashScreen onContinue={() => setStage("intro")} />
       </div>
     );
   }
@@ -63,8 +43,7 @@ const OnboardingGate = ({ children }) => {
       <div className="onboarding-stage">
         <IntroScreen
           onGetStarted={() => {
-            safeStorage.setItem(SPLASH_STORAGE_KEY, ONBOARDING_VERSION);
-            setHasCompletedOnboarding(true);
+            safeStorage.setItem(VISITED_STORAGE_KEY, "true");
             setStage("app");
           }}
         />
