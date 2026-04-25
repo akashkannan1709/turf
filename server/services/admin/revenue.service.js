@@ -49,7 +49,12 @@ export const getRevenueSummary = async ({ period, turfIds } = {}) => {
         totalRefund: {
           $sum: {
             $cond: [
-              { $eq: ["$status", "refunded"] },
+              {
+                $or: [
+                  { $eq: ["$status", "refunded"] },
+                  { $eq: ["$refunded", true] },
+                ],
+              },
               "$refundAmount",
               0,
             ],

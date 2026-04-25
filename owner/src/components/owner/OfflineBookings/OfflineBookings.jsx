@@ -16,6 +16,7 @@ const ManualBookings = () => {
   const [manualBookings, setManualBookings] = useState([]);
   const [bookedSlots, setBookedSlots] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [updatingPaymentId, setUpdatingPaymentId] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [turf, setTurf] = useState(null);
@@ -224,6 +225,28 @@ const ManualBookings = () => {
     setSuccess("");
   };
 
+  const handleMarkPaid = async (slot) => {
+    const slotId = slot.id || slot._id;
+    if (!slotId) return;
+
+    setError("");
+    setSuccess("");
+    setUpdatingPaymentId(slotId);
+
+    try {
+      await axiosInstance.patch(`/api/owner/bookings/manual/${slotId}/payment`, {
+        paymentStatus: "paid",
+        paymentMode: slot.paymentMode || "cash",
+      });
+      setSuccess("Manual booking payment marked as paid.");
+      await loadTurfAndBookings();
+    } catch (err) {
+      setError(err?.response?.data?.message || "Unable to update payment status.");
+    } finally {
+      setUpdatingPaymentId(null);
+    }
+  };
+
   const getNextHourTime = (time24) => {
     const [h, m] = time24.split(":");
     const hour = (Number(h) + 1) % 24;
@@ -338,6 +361,7 @@ const ManualBookings = () => {
                 handleSlotToggle={handleSlotToggle}
                 bookedSlots={bookedForDate}
                 offlineSlots={manualForDate}
+                selectedDate={selectedDate}
               />
             );
           })()}
@@ -493,7 +517,7 @@ const ManualBookings = () => {
                 .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
                 .map((slot) => (
                 <div
-                  key={slot._id}
+                  key={slot.id || slot._id}
                   className="bg-base-200 border border-base-300 rounded-lg p-4"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
@@ -553,7 +577,21 @@ const ManualBookings = () => {
                       </div>
                       <div>
                         <p className="text-xs text-base-content/60 uppercase tracking-wide font-medium">Payment</p>
-                        <p className="text-base-content font-medium capitalize">{slot.paymentStatus || "pending"}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`badge ${slot.paymentStatus === "paid" ? "badge-success" : "badge-warning"} capitalize`}>
+                            {slot.paymentStatus || "pending"}
+                          </span>
+                          {slot.paymentStatus !== "paid" && (
+                            <button
+                              type="button"
+                              className="btn btn-xs btn-success"
+                              disabled={updatingPaymentId === (slot.id || slot._id)}
+                              onClick={() => handleMarkPaid(slot)}
+                            >
+                              {updatingPaymentId === (slot.id || slot._id) ? "Saving..." : "Mark Paid"}
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <div>
                         <p className="text-xs text-base-content/60 uppercase tracking-wide font-medium">Mode</p>

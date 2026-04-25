@@ -37,6 +37,12 @@ const getBookingInput = async ({ turfId, startTime, endTime }) => {
     throw error;
   }
 
+  if (adjustedStartTime <= new Date()) {
+    const error = new Error("Finished or past slots cannot be booked");
+    error.statusCode = 400;
+    throw error;
+  }
+
   const turf = await Turf.findById(turfId);
   if (!turf) {
     const error = new Error("Turf not found");
