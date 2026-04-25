@@ -4,6 +4,7 @@ const OfflineTimeSelection = ({
   handleSlotToggle,
   bookedSlots,
   offlineSlots,
+  selectedDate,
 }) => {
   const isTimeSlotSelected = (time) => {
     return selectedSlots?.includes(time);
@@ -43,7 +44,19 @@ const OfflineTimeSelection = ({
   };
 
   const isTimeSlotDisabled = (time) => {
-    return isTimeSlotBooked(time) || isTimeSlotOffline(time);
+    return isTimeSlotBooked(time) || isTimeSlotOffline(time) || isFinishedSlot(time);
+  };
+
+  const isFinishedSlot = (time) => {
+    if (!selectedDate) return false;
+
+    const [hour, minute] = time.split(":").map(Number);
+    if (Number.isNaN(hour)) return false;
+
+    const slotTime = new Date(selectedDate);
+    slotTime.setHours(hour, minute || 0, 0, 0);
+
+    return slotTime <= new Date();
   };
 
   return (
@@ -70,6 +83,7 @@ const OfflineTimeSelection = ({
         {availableTimes.map((time) => {
           const selected = isTimeSlotSelected(time);
           const disabled = isTimeSlotDisabled(time);
+          const finished = isFinishedSlot(time);
 
           return (
             <button
@@ -85,7 +99,10 @@ const OfflineTimeSelection = ({
               onClick={() => handleSlotToggle(time)}
               disabled={disabled}
             >
-              {formatTo12h(time)}
+              <span className="flex flex-col items-center leading-tight">
+                <span>{formatTo12h(time)}</span>
+                {finished && <span className="text-[10px] opacity-80">Finished</span>}
+              </span>
             </button>
           );
         })}
