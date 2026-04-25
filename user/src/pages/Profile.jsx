@@ -13,6 +13,9 @@ import {
   CreditCard,
   LogOut,
   X,
+  CameraIcon,
+  Globe,
+  MessageSquareReply,
 } from "lucide-react";
 
 const Profile = () => {
@@ -185,16 +188,46 @@ const Profile = () => {
             </Link>
 
             <Link
-              to="/payments"
+              to="/instagram"
               className="flex cursor-pointer items-center justify-between rounded-2xl border border-gray-50 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50"
             >
               <div className="flex items-center gap-4">
                 <div className="rounded-xl bg-gray-50 p-3">
-                  <CreditCard className="text-green-800" size={24} />
+                  <CameraIcon className="text-green-800" size={24} />
                 </div>
                 <div>
-                  <p className="text-sm font-bold">Payments & Transactions</p>
-                  <p className="text-[11px] text-gray-500">History, invoices and wallet top-ups</p>
+                  <p className="text-sm font-bold">Follow on Instagram</p>
+                  <p className="text-[11px] text-gray-500">Catch our latest highlights and news</p>
+                </div>
+              </div>
+              <ChevronRight size={20} className="text-gray-300" />
+            </Link>
+            <Link
+              to="/instagram"
+              className="flex cursor-pointer items-center justify-between rounded-2xl border border-gray-50 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50"
+            >
+              <div className="flex items-center gap-4">
+                <div className="rounded-xl bg-gray-50 p-3">
+                  <Globe className="text-green-800" size={24} />
+                </div>
+                <div>
+                  <p className="text-sm font-bold">Visit Website</p>
+                  <p className="text-[11px] text-gray-500">Explore our services and facilities</p>
+                </div>
+              </div>
+              <ChevronRight size={20} className="text-gray-300" />
+            </Link>
+            <Link
+              to="/instagram"
+              className="flex cursor-pointer items-center justify-between rounded-2xl border border-gray-50 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50"
+            >
+              <div className="flex items-center gap-4">
+                <div className="rounded-xl bg-gray-50 p-3">
+                  <MessageSquareReply className="text-green-800" size={24} />
+                </div>
+                <div>
+                  <p className="text-sm font-bold">Chat on Whatsapp</p>
+                  <p className="text-[11px] text-gray-500">Direct support and quick inquiries</p>
                 </div>
               </div>
               <ChevronRight size={20} className="text-gray-300" />
@@ -205,7 +238,7 @@ const Profile = () => {
         <div className="flex justify-center pt-4">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2 rounded-full border border-red-100 px-8 py-3 text-sm font-bold text-red-500 transition-colors hover:bg-red-50"
+            className="flex items-center gap-2 rounded-full border-2 border-red-400 px-8 py-3 text-sm font-bold text-red-500 transition-colors hover:bg-red-50"
           >
             <LogOut size={18} />
             Logout
