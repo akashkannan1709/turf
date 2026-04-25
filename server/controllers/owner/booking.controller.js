@@ -17,6 +17,8 @@ const generateBookingId = () => {
 };
 
 const parseManualDateTime = (date, time) => new Date(`${date}T${time}:00+05:30`);
+const isValidPaymentStatus = (status) => ["paid", "pending"].includes(status);
+const isValidPaymentMode = (mode) => ["cash", "upi", "netbanking"].includes(mode);
 
 export const getOwnerBookings = async (req, res) => {
   try {
@@ -149,6 +151,18 @@ export const createManualBooking = async (req, res) => {
 
     if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) {
       return res.status(400).json({ message: "Invalid date or time format" });
+    }
+
+    if (endDateTime <= startDateTime) {
+      return res.status(400).json({ message: "End time must be after start time" });
+    }
+
+    if (startDateTime <= new Date()) {
+      return res.status(400).json({ message: "Finished or past slots cannot be booked" });
+    }
+
+    if (!isValidPaymentStatus(normalizedPaymentStatus) || !isValidPaymentMode(normalizedPaymentMode)) {
+      return res.status(400).json({ message: "Invalid payment details" });
     }
 
     // Check for conflicting slots (both online and offline) - exclude cancelled
@@ -423,7 +437,8 @@ export const getCancelledBookings = async (req, res) => {
 
 export const cancelManualBooking = async (req, res) => {
   try {
-    const ownerId = req.owner.id;
+    const ownerId = req.owner?.id || req.admin?.id;
+    const isAdmin = !!req.admin?.id;
     const { bookingId } = req.params;
 
     // Verify the slot belongs to owner's turf
@@ -436,7 +451,7 @@ export const cancelManualBooking = async (req, res) => {
       return res.status(400).json({ message: "This is not a manual booking." });
     }
 
-    if (slot.turf.owner.toString() !== ownerId) {
+    if (!isAdmin && slot.turf.owner.toString() !== ownerId) {
       return res.status(403).json({ message: "Unauthorized: Can only cancel your own bookings" });
     }
 
@@ -454,6 +469,55 @@ export const cancelManualBooking = async (req, res) => {
   } catch (error) {
     console.error("Error cancelling manual booking:", error);
     res.status(500).json({ message: "Error cancelling manual booking", error: error.message });
+  }
+};
+
+export const updateManualBookingPayment = async (req, res) => {
+  try {
+    const ownerId = req.owner?.id || req.admin?.id;
+    const isAdmin = !!req.admin?.id;
+    const { bookingId } = req.params;
+    const paymentStatus = String(req.body.paymentStatus || "paid").toLowerCase();
+    const paymentMode = String(req.body.paymentMode || "cash").toLowerCase();
+
+    if (!isValidPaymentStatus(paymentStatus) || !isValidPaymentMode(paymentMode)) {
+      return res.status(400).json({ message: "Invalid payment details" });
+    }
+
+    const slot = await TimeSlot.findById(bookingId).populate("turf");
+    if (!slot) {
+      return res.status(404).json({ message: "Manual booking not found" });
+    }
+
+    if (!slot.isOffline) {
+      return res.status(400).json({ message: "This is not a manual booking." });
+    }
+
+    if (!isAdmin && slot.turf.owner.toString() !== ownerId) {
+      return res.status(403).json({ message: "Unauthorized: Can only update your own bookings" });
+    }
+
+    slot.paymentStatus = paymentStatus;
+    slot.paymentMode = paymentMode;
+    await slot.save();
+
+    await Booking.findOneAndUpdate(
+      { timeSlot: slot._id, isManualBooking: true },
+      {
+        paymentStatus,
+        paymentMode,
+        status: paymentStatus === "paid" ? "confirmed" : "active",
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: paymentStatus === "paid" ? "Manual booking marked as paid" : "Manual booking marked as pending",
+      slot,
+    });
+  } catch (error) {
+    console.error("Error updating manual booking payment:", error);
+    res.status(500).json({ message: "Error updating manual booking payment", error: error.message });
   }
 };
 
@@ -503,7 +567,7 @@ export const updateRefundStatus = async (req, res) => {
     // Set refundAmount based on refund status
     if (isRefunded) {
       if (model === "Booking") booking.status = "refunded";
-      booking.refundAmount = booking.totalPrice || 0;
+      booking.refundAmount = booking.totalPrice || calculatePrice(booking.startTime, booking.endTime, booking.turf?.pricing) || 0;
       console.log("   ✅ Marked as refunded. refundAmount set to:", booking.refundAmount);
     } else {
       if (model === "Booking" && booking.status === "refunded") booking.status = "cancelled";
@@ -512,6 +576,17 @@ export const updateRefundStatus = async (req, res) => {
     }
 
     await booking.save();
+
+    if (model === "TimeSlot") {
+      await Booking.findOneAndUpdate(
+        { timeSlot: booking._id, isManualBooking: true },
+        {
+          refunded: isRefunded,
+          refundAmount: booking.refundAmount,
+          status: isRefunded ? "refunded" : "cancelled",
+        }
+      );
+    }
 
     console.log("   💾 Saved successfully");
     console.log("   Final refundAmount:", booking.refundAmount);
@@ -545,6 +620,10 @@ export const rescheduleBooking = async (req, res) => {
 
     if (isNaN(nextStartTime.getTime()) || isNaN(nextEndTime.getTime()) || nextEndTime <= nextStartTime) {
       return res.status(400).json({ message: "Invalid date or time range" });
+    }
+
+    if (nextStartTime <= new Date()) {
+      return res.status(400).json({ message: "Finished or past slots cannot be booked" });
     }
 
     let booking;

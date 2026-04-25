@@ -50,7 +50,12 @@ export const getDashboardData = async (req, res) => {
             refundAmount: {
               $sum: {
                 $cond: [
-                  { $eq: ["$status", "refunded"] },
+                  {
+                    $or: [
+                      { $eq: ["$status", "refunded"] },
+                      { $eq: ["$refunded", true] },
+                    ],
+                  },
                   "$refundAmount",
                   0,
                 ],

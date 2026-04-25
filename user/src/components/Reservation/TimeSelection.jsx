@@ -2,6 +2,7 @@ import { parse, isAfter } from "date-fns";
 
 const TimeSelection = ({
   availableTimes,
+  selectedDate,
   selectedStartTime,
   selectedEndTime,
   handleTimeSelection,
@@ -23,12 +24,18 @@ const TimeSelection = ({
     return current >= start && current < end;
   };
 
+  const isFinishedSlot = (time) => {
+    if (!selectedDate) return false;
+
+    const slotTime = parse(time, "hh:mm a", selectedDate);
+    return slotTime <= new Date();
+  };
+
   const isTimeSlotDisabled = (time) => {
     const closeTime = parse(timeSlots.closeTime, "hh:mm a", new Date());
     const currentTime = parse(time, "hh:mm a", new Date());
 
-    // Disable if the time is after closing or already booked
-    return isAfter(currentTime, closeTime) || isTimeSlotBooked(time);
+    return isAfter(currentTime, closeTime) || isTimeSlotBooked(time) || isFinishedSlot(time);
   };
 
   return (
@@ -58,6 +65,7 @@ const TimeSelection = ({
         {availableTimes.map((time) => {
           const selected = isTimeSlotSelected(time);
           const disabled = isTimeSlotDisabled(time);
+          const finished = isFinishedSlot(time);
 
           return (
             <button
@@ -75,7 +83,7 @@ const TimeSelection = ({
             >
               <div className="flex flex-col items-center">
                 <span className="text-[10px] uppercase opacity-70 leading-none mb-1">
-                  {selected ? "Selected" : disabled ? "Booked" : "Slot"}
+                  {selected ? "Selected" : finished ? "Finished" : disabled ? "Booked" : "Slot"}
                 </span>
                 <span className="font-bold text-xs leading-none">{time}</span>
               </div>

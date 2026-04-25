@@ -8,6 +8,7 @@ import {
   getCancelledBookings,
   updateRefundStatus,
   rescheduleBooking,
+  updateManualBookingPayment,
 } from "../../controllers/owner/booking.controller.js";
 import verifyOwnerToken from "../../middleware/jwt/owner.middleware.js";
 
@@ -20,6 +21,7 @@ bookingsRouter.get("/", verifyOwnerToken, getOwnerBookings);
 // Manual booking routes
 bookingsRouter.get("/manual", verifyOwnerToken, getManualBookings);
 bookingsRouter.post("/manual", verifyOwnerToken, createManualBooking);
+bookingsRouter.patch("/manual/:bookingId/payment", verifyOwnerToken, updateManualBookingPayment);
 bookingsRouter.delete("/manual/:bookingId", verifyOwnerToken, cancelManualBooking);
 
 // Online booking routes

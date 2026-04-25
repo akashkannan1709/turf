@@ -47,6 +47,7 @@ const Reservation = () => {
           />
           <TimeSelection
             availableTimes={availableTimes}
+            selectedDate={selectedDate}
             selectedStartTime={selectedStartTime}
             selectedEndTime={selectedEndTime}
             handleTimeSelection={handleTimeSelection}
