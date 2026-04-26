@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import ThemeSwitcher from "../common/ThemeSwitcher";
 
 const Navbar = () => {
+  const { isLoggedIn } = useSelector(state => state.auth);
   return (
     <div className="navbar app-glass-header fixed left-0 right-0 top-0 z-50 min-h-[4.5rem] px-4 md:px-6 animate-slide-in-top">
       <div className="navbar-start">
@@ -55,9 +57,11 @@ const Navbar = () => {
       </div>
       <div className="navbar-end gap-2">
         <ThemeSwitcher />
-        <Link to="/login" className="btn btn-sm border-none bg-primary text-white hover:bg-primary-focus">
-          Login
-        </Link>
+        {!isLoggedIn && (
+          <Link to="/login" className="btn btn-sm border-none bg-primary text-white hover:bg-primary-focus">
+            Login
+          </Link>
+        )}
       </div>
     </div>
   );

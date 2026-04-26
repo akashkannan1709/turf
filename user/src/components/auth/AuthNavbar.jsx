@@ -81,9 +81,9 @@ export default function AuthNavbar() {
         </div>
         <div className="navbar-end gap-2">
           <ThemeSwitcher />
-          {/* <button className="btn btn-sm border-none bg-primary text-white hover:bg-primary-focus" onClick={handleLogout}>
+          <button className="btn btn-sm border-none bg-primary text-white hover:bg-primary-focus" onClick={handleLogout}>
             Logout
-          </button> */}
+          </button>
         </div>
       </div>
     </>
