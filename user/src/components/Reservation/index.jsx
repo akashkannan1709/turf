@@ -7,9 +7,11 @@ import SportSelection from "./SportSelection";
 import useReservation from "../../hooks/useReservation";
 import useTurfData from "../../hooks/useTurfData";
 import ReservationSkeleton from "../ui/ReservationSkeleton";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 const Reservation = () => {
   const { id } = useParams();
+  const [isPrivacyPolicyOpen, setIsPrivacyPolicyOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -70,6 +72,102 @@ const Reservation = () => {
             selectedSport={selectedSport}
             handleSportChange={setSelectedSport}
           />
+          <div className="mt-6 rounded-lg bg-base-200 p-4">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between text-left text-sm font-semibold"
+              onClick={() => setIsPrivacyPolicyOpen(!isPrivacyPolicyOpen)}
+            >
+              <span>Privacy Policy</span>
+              {isPrivacyPolicyOpen ? (
+                <ChevronUp size={16} />
+              ) : (
+                <ChevronDown size={16} />
+              )}
+            </button>
+
+            {isPrivacyPolicyOpen && (
+              <div className="mt-4 space-y-4 text-xs leading-relaxed opacity-80">
+                <p>
+                  Welcome to J4 Arena. We value your privacy and are committed
+                  to protecting your personal information.
+                </p>
+
+                <div>
+                  <p className="font-bold">Information We Collect</p>
+                  <p className="mt-1">We may collect the following information:</p>
+                  <ul className="ml-2 mt-1 list-inside list-disc space-y-1">
+                    <li>Name, phone number, and email address</li>
+                    <li>
+                      Booking details such as date, time slot, and turf
+                      selection
+                    </li>
+                    <li>Payment-related information processed via Razorpay</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-bold">How We Use Information</p>
+                  <p className="mt-1">We use the collected data to:</p>
+                  <ul className="ml-2 mt-1 list-inside list-disc space-y-1">
+                    <li>Confirm and manage turf bookings</li>
+                    <li>Process payments securely</li>
+                    <li>Communicate booking updates and support</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-bold">Payment Information</p>
+                  <p className="mt-1">
+                    All payments are securely processed through Razorpay. We do
+                    not store any debit/credit card details, UPI credentials, or
+                    sensitive payment information on our servers.
+                  </p>
+                </div>
+
+                <div>
+                  <p className="font-bold">Data Sharing</p>
+                  <p className="mt-1">
+                    We do not sell or rent your personal data. We may share data
+                    only with:
+                  </p>
+                  <ul className="ml-2 mt-1 list-inside list-disc space-y-1">
+                    <li>Payment gateway providers (Razorpay)</li>
+                    <li>Legal authorities if required by law</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-bold">Data Security</p>
+                  <p className="mt-1">
+                    We take reasonable measures to protect your information from
+                    unauthorized access or misuse.
+                  </p>
+                </div>
+
+                <div>
+                  <p className="font-bold">User Rights</p>
+                  <p className="mt-1">
+                    Users can request access, correction, or deletion of their
+                    personal data by contacting us.
+                  </p>
+                </div>
+
+                <div>
+                  <p className="font-bold">Contact Us</p>
+                  <p className="mt-1">
+                    If you have any questions, contact us at:
+                  </p>
+                  <p>Email: j4arenasports@gmail.com</p>
+                  <p>Phone: 9994960166</p>
+                </div>
+
+                <p className="font-medium">
+                  By using our service, you agree to this Privacy Policy.
+                </p>
+              </div>
+            )}
+          </div>
           <div className="mt-6">
             <button
               className="btn w-full relative bg-green-600 text-white hover:bg-gray-700 border-none"
