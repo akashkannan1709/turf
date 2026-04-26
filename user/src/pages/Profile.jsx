@@ -187,8 +187,10 @@ const Profile = () => {
               <ChevronRight size={20} className="text-gray-300" />
             </Link>
 
-            <Link
-              to="/instagram"
+            <a
+              href="https://www.instagram.com/j4multisportsarena?utm_source=ig_web_button_share_sheet&igsh=ODdmZWVhMTFiMw%3D%3D"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex cursor-pointer items-center justify-between rounded-2xl border border-gray-50 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50"
             >
               <div className="flex items-center gap-4">
@@ -201,7 +203,7 @@ const Profile = () => {
                 </div>
               </div>
               <ChevronRight size={20} className="text-gray-300" />
-            </Link>
+            </a>
             <Link
               to="/instagram"
               className="flex cursor-pointer items-center justify-between rounded-2xl border border-gray-50 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50"
@@ -217,8 +219,10 @@ const Profile = () => {
               </div>
               <ChevronRight size={20} className="text-gray-300" />
             </Link>
-            <Link
-              to="/instagram"
+            <a
+              href="https://wa.me/919994960166"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex cursor-pointer items-center justify-between rounded-2xl border border-gray-50 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50"
             >
               <div className="flex items-center gap-4">
@@ -231,7 +235,7 @@ const Profile = () => {
                 </div>
               </div>
               <ChevronRight size={20} className="text-gray-300" />
-            </Link>
+            </a>
           </div>
         </div>
 
