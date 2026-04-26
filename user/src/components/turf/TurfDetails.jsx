@@ -67,6 +67,9 @@ const TurfDetails = () => {
               src={turf.image || "/banner-1.png"}
               alt={turf.name}
               className="w-full h-full object-cover"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
             />
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
               <h2 className="text-3xl font-bold text-white">{turf.name}</h2>

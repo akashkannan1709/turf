@@ -9,6 +9,9 @@ import router from "./router"
 import { Toaster } from 'react-hot-toast'
 import OnboardingGate from "./OnboardingGate"
 import { useAuthValidation } from './hooks/useAuthValidation'
+import { registerServiceWorker } from './utils/registerServiceWorker'
+
+registerServiceWorker();
 
 const AppWithAuthValidation = () => {
   useAuthValidation();

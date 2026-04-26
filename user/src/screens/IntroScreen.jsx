@@ -8,11 +8,12 @@ const IntroScreen = ({ onGetStarted }) => {
         <div className="onboarding-intro-hero flex items-center justify-center pb-2 pt-0">
           <div className="onboarding-intro-image-shell">
             <img
-              src="/onboarding/intro-turf.png"
+              src="/onboarding/intro-turf.jpg"
               alt="Isometric turf ground"
               className="onboarding-intro-image"
               loading="eager"
               fetchPriority="high"
+              decoding="async"
             />
           </div>
         </div>
@@ -24,6 +25,8 @@ const IntroScreen = ({ onGetStarted }) => {
                 src="/onboarding/j4-logo.png"
                 alt="J4 logo"
                 className="h-[5.1rem] w-[5.1rem] rounded-[14px] object-cover shadow-[0_8px_18px_rgba(22,163,74,0.16)]"
+                loading="eager"
+                decoding="async"
               />
               <span className="onboarding-brand text-[#374151]">Arena</span>
             </div>

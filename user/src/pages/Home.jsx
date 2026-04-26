@@ -88,6 +88,8 @@ const Home = () => {
                     src={amenity.image}
                     alt={amenity.title}
                     className="relative z-10 h-24 w-24 object-contain"
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.target.onerror = null;
                       e.target.src = "/logo1.jpeg";

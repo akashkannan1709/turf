@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const Carousel = ({slides}) => {
+const Carousel = ({ slides }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const nextSlide = () => {
@@ -23,6 +23,15 @@ const Carousel = ({slides}) => {
     return () => clearInterval(intervalId);
   }, [slides.length]);
 
+  useEffect(() => {
+    if (slides.length <= 1) {
+      return;
+    }
+
+    const nextImage = new Image();
+    nextImage.src = slides[(currentSlide + 1) % slides.length];
+  }, [currentSlide, slides]);
+
   return (
     <div className="relative aspect-[3/2] w-full max-w-full overflow-hidden rounded-[24px] bg-black sm:h-[460px] sm:aspect-auto md:h-[500px]">
       {slides.map((slide, index) => (
@@ -36,6 +45,9 @@ const Carousel = ({slides}) => {
             src={slide}
             className="h-full w-full object-cover object-center"
             alt={`Turf ${index + 1}`}
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : "low"}
+            decoding="async"
           />
         </div>
       ))}

@@ -7,11 +7,12 @@ const SplashScreen = ({ onContinue }) => {
       <div className="onboarding-mobile-frame">
         <div className="onboarding-image-wrap onboarding-hero-panel">
           <img
-            src="/onboarding/splash-kids.png"
+            src="/onboarding/splash-kids.jpg"
             alt="Kids playing football"
             className="h-full w-full object-cover object-center"
             loading="eager"
             fetchPriority="high"
+            decoding="async"
           />
         </div>
 
@@ -22,6 +23,8 @@ const SplashScreen = ({ onContinue }) => {
                 src="/onboarding/j4-logo.png"
                 alt="J4 logo"
                 className="h-[5.1rem] w-[5.1rem] rounded-[14px] object-cover shadow-[0_8px_18px_rgba(22,163,74,0.16)]"
+                loading="eager"
+                decoding="async"
               />
               <span className="onboarding-brand text-[#374151]">Arena</span>
             </div>
