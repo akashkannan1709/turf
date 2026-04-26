@@ -14,6 +14,8 @@ const TurfCard = ({ turf }) => {
           src={turf.image || "/banner-1.png"}
           className="h-full w-full object-cover"
           alt={turf.name}
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             e.target.onerror = null;
             e.target.src = "/logo1.jpeg";

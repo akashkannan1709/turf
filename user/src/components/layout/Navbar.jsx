@@ -41,6 +41,8 @@ const Navbar = () => {
             src="/logo.png"
             alt="Arena"
             className="h-11 w-11 mask mask-squircle"
+            loading="eager"
+            decoding="async"
           />
           Arena
         </Link>
