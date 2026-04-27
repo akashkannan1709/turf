@@ -204,8 +204,10 @@ const Profile = () => {
               </div>
               <ChevronRight size={20} className="text-gray-300" />
             </a>
-            <Link
-              to="/instagram"
+            <a
+              href="https://www.youtube.com/@j4multisportsarena"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex cursor-pointer items-center justify-between rounded-2xl border border-gray-50 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50"
             >
               <div className="flex items-center gap-4">
@@ -213,12 +215,12 @@ const Profile = () => {
                   <Globe className="text-green-800" size={24} />
                 </div>
                 <div>
-                  <p className="text-sm font-bold">Visit Website</p>
-                  <p className="text-[11px] text-gray-500">Explore our services and facilities</p>
+                  <p className="text-sm font-bold">Follow on YouTube</p>
+                  <p className="text-[11px] text-gray-500">Subscribe to our channel for updates</p>
                 </div>
               </div>
               <ChevronRight size={20} className="text-gray-300" />
-            </Link>
+            </a>
             <a
               href="https://wa.me/919994960166"
               target="_blank"
