@@ -13,9 +13,9 @@ import {
   CreditCard,
   LogOut,
   X,
-  CameraIcon,
-  Globe,
   MessageSquareReply,
+  Instagram,
+  Youtube,
 } from "lucide-react";
 
 const Profile = () => {
@@ -195,7 +195,7 @@ const Profile = () => {
             >
               <div className="flex items-center gap-4">
                 <div className="rounded-xl bg-gray-50 p-3">
-                  <CameraIcon className="text-green-800" size={24} />
+                  <Instagram className="text-green-800" size={24} />
                 </div>
                 <div>
                   <p className="text-sm font-bold">Follow on Instagram</p>
@@ -212,7 +212,7 @@ const Profile = () => {
             >
               <div className="flex items-center gap-4">
                 <div className="rounded-xl bg-gray-50 p-3">
-                  <Globe className="text-green-800" size={24} />
+                  <Youtube className="text-green-800" size={24} />
                 </div>
                 <div>
                   <p className="text-sm font-bold">Follow on YouTube</p>
