@@ -56,7 +56,7 @@ export default function AuthNavbar() {
           </div> */}
           <Link to="/auth" className="btn btn-ghost normal-case flex items-center gap-2 h-auto px-1 text-[1.45rem] font-extrabold tracking-[0.01em] text-base-content hover:bg-white/20">
             <img
-              src="/logo.png"
+              src="/logo.png?v=2"
               alt="Arena"
               className="h-14 w-14 object-contain"
               loading="eager"

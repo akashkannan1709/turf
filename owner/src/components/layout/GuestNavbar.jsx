@@ -33,7 +33,7 @@ const GuestNavbar = () => {
         </div>
         <Link to="/" className="btn btn-ghost normal-case text-xl">
           <img
-            src="/logo.png"
+            src="/logo.png?v=2"
             alt="Arena"
             className="h-[3.25rem] w-[3.25rem] object-contain"
           />
