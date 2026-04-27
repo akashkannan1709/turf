@@ -1,6 +1,6 @@
-const CACHE_NAME = "j4-arena-images-v1";
+const CACHE_NAME = "j4-arena-images-v2";
 const PRECACHE_IMAGES = [
-  "/logo.png",
+  "/logo.png?v=2",
   "/onboarding/j4-logo.png",
   "/onboarding/splash-kids.jpg",
   "/onboarding/intro-turf.jpg",

@@ -21,7 +21,7 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
         </button>
         <Link to={path} className="btn btn-ghost normal-case text-xl max-sm:p-0">
           <img
-            src="/logo.png"
+            src="/logo.png?v=2"
             alt="Arena"
             className="h-[3.25rem] w-[3.25rem] object-contain"
           />
