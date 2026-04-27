@@ -35,7 +35,7 @@ const GuestNavbar = () => {
           <img
             src="/logo.png"
             alt="Arena"
-            className="h-10 w-10 mask mask-squircle"
+            className="h-[3.25rem] w-[3.25rem] object-contain"
           />
           Arena
         </Link>

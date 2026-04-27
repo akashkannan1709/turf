@@ -36,11 +36,20 @@ const TurfBookingHistory = () => {
         Your Bookings
       </h1>
       <div className="space-y-6 mx-auto lg:w-1/2">
-        {bookings.map((booking) => (
-          <div
-            key={booking._id}
-            className="card bg-base-100 shadow-xl animate-bounce-fade-in"
-          >
+        {bookings.map((booking) => {
+          const normalizedStatus = String(booking.status || "").toLowerCase();
+          const isRefunded =
+            normalizedStatus === "refunded" ||
+            booking.refunded ||
+            Number(booking.refundAmount) > 0;
+          const isCancelled =
+            normalizedStatus === "cancelled" || normalizedStatus === "refunded";
+
+          return (
+            <div
+              key={booking._id}
+              className="card bg-base-100 shadow-xl animate-bounce-fade-in"
+            >
             <div className="card-body ">
               <div className="flex flex-col md:flex-row md:justify-between items-start gap-3 mb-4">
                 <h2 className="card-title text-2xl m-0">{booking.turf.name}</h2>
@@ -49,12 +58,12 @@ const TurfBookingHistory = () => {
                     <Hash size={14} className="mr-1" />
                     {booking.bookingId || `ID-${booking._id.toString().slice(-6).toUpperCase()}`}
                   </div>
-                  {booking.status === 'cancelled' && (
+                  {isCancelled && (
                     <div className="badge badge-error font-bold text-sm">
                       CANCELLED
                     </div>
                   )}
-                  {booking.status === 'cancelled' && booking.refunded && (
+                  {isRefunded && (
                     <div className="badge badge-success font-bold text-sm">
                       <CheckCircle size={12} className="mr-1" />
                       REFUNDED
@@ -112,7 +121,8 @@ const TurfBookingHistory = () => {
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

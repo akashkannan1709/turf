@@ -58,7 +58,7 @@ export default function AuthNavbar() {
             <img
               src="/logo.png"
               alt="Arena"
-              className="h-11 w-11 mask mask-squircle"
+              className="h-14 w-14 object-contain"
               loading="eager"
               decoding="async"
             />
