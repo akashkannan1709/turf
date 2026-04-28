@@ -63,7 +63,10 @@ const ReservationSummary = ({
       <p>
         Duration: {duration} hour{duration > 1 ? "s" : ""}
       </p>
-      <p className="font-bold text-lg">Price: ₹{totalPrice} INR</p>
+      <p className="font-bold text-lg">
+        Price: ₹{totalPrice} INR{" "}
+        <span className="text-sm font-medium text-base-content/45">/Team</span>
+      </p>
     </div>
   );
 };
