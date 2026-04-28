@@ -4,6 +4,7 @@ import useTurfData from "../hooks/useTurfData";
 import TurfCard from "../components/turf/TurfCard";
 import TurfCardSkeleton from "../components/ui/TurfCardSkeleton";
 import { useSelector } from "react-redux";
+import openingSlide from "/slide-opening.jpeg";
 import banner1 from "/banner-1.png"
 import banner2 from "/banner-2.png"
 import banner3 from "/banner-3.png"
@@ -11,7 +12,7 @@ import banner3 from "/banner-3.png"
 const Home = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
   const { turfs, loading } = useTurfData();
-  const slides = [ banner1, banner2, banner3];
+  const slides = [openingSlide, banner1, banner2, banner3];
   const primaryTurf = turfs[0];
   const amenities = [
     { title: "Artificial Turf", image: "/turf.png" },

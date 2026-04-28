@@ -61,6 +61,26 @@ button {
     -webkit-backdrop-filter: blur(22px);
   }
 
+  .launch-splash-screen {
+    width: 100vw;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    overflow: hidden;
+    background: #d9fbd0;
+  }
+
+  .launch-splash-image {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    object-fit: cover;
+    object-position: center;
+  }
+
   [data-theme="dark"] .app-glass-header {
     background: rgba(10, 18, 15, 0.76);
     border-bottom: 1px solid rgba(148, 163, 184, 0.14);
@@ -86,9 +106,13 @@ button {
   .onboarding-screen {
     min-height: 100vh;
     min-height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
     display: flex;
+    align-items: flex-start;
     justify-content: center;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .onboarding-mobile-frame {
@@ -96,13 +120,12 @@ button {
     max-width: 30rem;
     min-height: 100vh;
     min-height: 100dvh;
-    height: 100vh;
-    height: 100dvh;
+    height: auto;
     padding-top: max(0rem, env(safe-area-inset-top));
     padding-bottom: max(0rem, env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .onboarding-image-wrap {
@@ -111,15 +134,15 @@ button {
   }
 
   .onboarding-hero-panel {
-    min-height: 50vh;
-    min-height: 50dvh;
-    flex: 0 0 50%;
+    height: clamp(20rem, 52dvh, 30rem);
+    min-height: 20rem;
+    flex: 0 0 auto;
   }
 
   .onboarding-intro-hero {
-    min-height: 48vh;
-    min-height: 40dvh;
-    flex: 0 0 45%;
+    height: clamp(18rem, 48dvh, 28rem);
+    min-height: 18rem;
+    flex: 0 0 auto;
     overflow: hidden;
   }
 
@@ -130,10 +153,11 @@ button {
 
   .onboarding-bottom-card {
     margin-top: -3rem;
-    min-height: 37dvh;
+    min-height: 0;
+    flex: 1 0 auto;
     margin-left: 0;
     margin-right: 0;
-    margin-bottom: 4rem;
+    margin-bottom: max(1rem, env(safe-area-inset-bottom));
     border-bottom-left-radius: 2.6rem;
     border-bottom-right-radius: 2.6rem;
   }
@@ -156,12 +180,26 @@ button {
     letter-spacing: 0.02em;
   }
 
+  .onboarding-logo-row {
+    padding-top: 0.5rem;
+  }
+
+  .onboarding-logo {
+    width: clamp(4.4rem, 16vw, 5.1rem);
+    height: clamp(4.4rem, 16vw, 5.1rem);
+  }
+
   .onboarding-title-splash {
-    margin-top: 0.4rem;
+    margin-top: clamp(1.3rem, 3.4dvh, 1.9rem);
   }
 
   .onboarding-title-welcome {
+    margin-top: clamp(2.25rem, 6dvh, 3rem);
     line-height: 1.18;
+  }
+
+  .onboarding-action {
+    margin-top: clamp(1.5rem, 4dvh, 2rem);
   }
 
   .onboarding-button-label {
@@ -188,8 +226,8 @@ button {
     display: block;
     height: 100%;
     width: 100%;
-    object-fit: contain;
-    object-position: center top;
+    object-fit: cover;
+    object-position: center;
   }
 
   .onboarding-dots {
@@ -213,21 +251,54 @@ button {
 
   @media (max-height: 780px) {
     .onboarding-hero-panel {
-      min-height: 52vh;
-      min-height: 52dvh;
-      flex-basis: 52%;
+      height: clamp(16.5rem, 44dvh, 20rem);
+      min-height: 16.5rem;
     }
 
     .onboarding-intro-hero {
-      min-height: 50vh;
-      min-height: 50dvh;
-      flex-basis: 50%;
+      height: clamp(15.5rem, 42dvh, 19rem);
+      min-height: 15.5rem;
     }
 
     .onboarding-bottom-card {
-      min-height: 40dvh;
-      margin-top: -2.5rem;
-      margin-bottom: 0.8rem;
+      margin-top: -2rem;
+      margin-bottom: 1rem;
+      padding-top: 1.35rem;
+      padding-bottom: 1.5rem;
+    }
+
+    .onboarding-title {
+      font-size: clamp(1.75rem, 6.4vw, 2.35rem);
+      line-height: 1.14;
+    }
+
+    .onboarding-brand {
+      font-size: clamp(2rem, 6.4vw, 2.6rem);
+    }
+
+    .onboarding-logo-row {
+      padding-top: 0;
+    }
+
+    .onboarding-logo {
+      width: clamp(3.8rem, 15vw, 4.4rem);
+      height: clamp(3.8rem, 15vw, 4.4rem);
+    }
+
+    .onboarding-title-splash {
+      margin-top: 1rem;
+    }
+
+    .onboarding-title-welcome {
+      margin-top: 1.55rem;
+    }
+
+    .onboarding-action {
+      margin-top: 1.25rem;
+    }
+
+    .onboarding-dots {
+      padding-top: 1.75rem;
     }
   }
 }

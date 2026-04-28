@@ -1,16 +1,22 @@
 import { useEffect, useState } from "react";
+import LaunchSplashScreen from "./screens/LaunchSplashScreen";
 import SplashScreen from "./screens/SplashScreen";
 import IntroScreen from "./screens/IntroScreen";
 import { safeStorage } from "./utils/safeStorage";
 
 const VISITED_STORAGE_KEY = "visited";
+const LAUNCH_SPLASH_DURATION = 3000;
 
 const OnboardingGate = ({ children }) => {
   const [stage, setStage] = useState("loading");
 
   useEffect(() => {
-    const isFirstTime = safeStorage.getItem(VISITED_STORAGE_KEY) !== "true";
-    setStage(isFirstTime ? "splash" : "app");
+    const timer = window.setTimeout(() => {
+      const isFirstTime = safeStorage.getItem(VISITED_STORAGE_KEY) !== "true";
+      setStage(isFirstTime ? "splash" : "app");
+    }, LAUNCH_SPLASH_DURATION);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -27,7 +33,7 @@ const OnboardingGate = ({ children }) => {
   }, [stage]);
 
   if (stage === "loading") {
-    return <div className="min-h-screen bg-[#09b458]" />;
+    return <LaunchSplashScreen />;
   }
 
   if (stage === "splash") {
