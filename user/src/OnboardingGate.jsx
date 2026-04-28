@@ -4,7 +4,8 @@ import SplashScreen from "./screens/SplashScreen";
 import IntroScreen from "./screens/IntroScreen";
 import { safeStorage } from "./utils/safeStorage";
 
-const VISITED_STORAGE_KEY = "visited";
+const ONBOARDING_COMPLETE_KEY = "j4turf:onboarding:v2:complete";
+const LEGACY_VISITED_STORAGE_KEY = "visited";
 const LAUNCH_SPLASH_DURATION = 3000;
 
 const OnboardingGate = ({ children }) => {
@@ -12,7 +13,8 @@ const OnboardingGate = ({ children }) => {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const isFirstTime = safeStorage.getItem(VISITED_STORAGE_KEY) !== "true";
+      const isFirstTime =
+        safeStorage.getItem(ONBOARDING_COMPLETE_KEY) !== "true";
       setStage(isFirstTime ? "splash" : "app");
     }, LAUNCH_SPLASH_DURATION);
 
@@ -49,7 +51,8 @@ const OnboardingGate = ({ children }) => {
       <div className="onboarding-stage">
         <IntroScreen
           onGetStarted={() => {
-            safeStorage.setItem(VISITED_STORAGE_KEY, "true");
+            safeStorage.setItem(ONBOARDING_COMPLETE_KEY, "true");
+            safeStorage.removeItem(LEGACY_VISITED_STORAGE_KEY);
             setStage("app");
           }}
         />
