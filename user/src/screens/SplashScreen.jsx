@@ -7,7 +7,7 @@ const SplashScreen = ({ onContinue }) => {
       <div className="onboarding-mobile-frame">
         <div className="onboarding-image-wrap onboarding-hero-panel">
           <img
-            src="/onboarding/splash-kids.jpg"
+            src="/onboarding/splash-kids.png"
             alt="Kids playing football"
             className="h-full w-full object-cover object-center"
             loading="eager"

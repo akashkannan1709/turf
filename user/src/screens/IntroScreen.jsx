@@ -8,7 +8,7 @@ const IntroScreen = ({ onGetStarted }) => {
         <div className="onboarding-intro-hero flex items-center justify-center pb-2 pt-0">
           <div className="onboarding-intro-image-shell">
             <img
-              src="/onboarding/intro-turf.jpg"
+              src="/onboarding/intro-turf.png"
               alt="Isometric turf ground"
               className="onboarding-intro-image"
               loading="eager"
