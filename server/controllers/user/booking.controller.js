@@ -8,6 +8,7 @@ import Turf from "../../models/turf.model.js";
 import generateEmail, { generateHTMLContent } from "../../utils/generateEmail.js";
 import User from "../../models/user.model.js";
 import { format, parseISO } from "date-fns";
+import { notifyBookingCreated } from "../../services/notification.service.js";
 
 /**
  * Generate a unique 7-character alphanumeric booking reference ID
@@ -247,6 +248,14 @@ export const verifyPayment = async (req, res) => {
       );
       await generateEmail(user.email, "Booking Confirmation", htmlContent);
     } catch (e) { console.error("Email error:", e); }
+
+    notifyBookingCreated({
+      booking,
+      turf,
+      timeSlot,
+      userName: user.name,
+      bookingType: "Online",
+    }).catch((e) => console.error("Booking notification error:", e));
 
     return res.status(200).json({ success: true, message: "Booking successful!" });
   } catch (error) {

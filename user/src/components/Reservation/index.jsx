@@ -175,7 +175,7 @@ const Reservation = () => {
                     <p className="mt-1">
                       If you have any questions, contact us at:
                     </p>
-                    <p>Email: j4arenasports@gmail.com</p>
+                    <p>Email: jinoj4@gmail.com</p>
                     <p>Phone: 9994960166</p>
                   </div>
 
