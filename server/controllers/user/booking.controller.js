@@ -9,6 +9,7 @@ import generateEmail, { generateHTMLContent } from "../../utils/generateEmail.js
 import User from "../../models/user.model.js";
 import { format, parseISO } from "date-fns";
 import { notifyBookingCreated } from "../../services/notification.service.js";
+import PendingBooking from "../../models/pendingBooking.model.js";
 
 /**
  * Generate a unique 7-character alphanumeric booking reference ID
@@ -65,7 +66,8 @@ export const createOrder = async (req, res) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
     const userId = req.user.user;
-    const { id: turfId, startTime, endTime } = req.body;
+    const { id: turfId, startTime, endTime, selectedTurfDate, sport } = req.body;
+    const normalizedSport = sport?.toLowerCase() || "cricket";
 
     const user = await User.findById(userId).select("name email");
     if (!user) return res.status(400).json({ message: "User not found" });
@@ -95,11 +97,96 @@ export const createOrder = async (req, res) => {
     };
 
     const order = await razorpay.orders.create(options);
+    await PendingBooking.findOneAndUpdate(
+      { orderId: order.id },
+      {
+        orderId: order.id,
+        user: userId,
+        turf: turfId,
+        startTime: adjustedStartTime,
+        endTime: adjustedEndTime,
+        selectedTurfDate: selectedTurfDate || format(adjustedStartTime, "yyyy-MM-dd"),
+        sport: normalizedSport,
+        totalPrice: finalPrice,
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+
     return res.status(200).json({ order, user, totalPrice: finalPrice });
   } catch (error) {
     console.error("Error in createOrder:", error);
     return res.status(error.statusCode || 500).json({ message: error.message });
   }
+};
+
+const createConfirmedBooking = async ({
+  userId,
+  turf,
+  adjustedStartTime,
+  adjustedEndTime,
+  selectedTurfDate,
+  normalizedSport,
+  finalPrice,
+  orderId,
+  paymentId,
+}) => {
+  const conflictSlot = await TimeSlot.findOne({
+    turf: turf._id,
+    status: 'active',
+    $or: [
+      { startTime: { $lt: adjustedEndTime }, endTime: { $gt: adjustedStartTime } },
+    ],
+  });
+
+  if (conflictSlot) {
+    const error = new Error("Slot already booked by another transaction");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const timeSlot = await TimeSlot.create({
+    turf: turf._id,
+    user: userId,
+    startTime: adjustedStartTime,
+    endTime: adjustedEndTime,
+    isBooked: true,
+    isOffline: false,
+    sport: normalizedSport,
+    paymentStatus: 'paid',
+    totalPrice: finalPrice,
+    status: 'active'
+  });
+
+  let QRcode = '';
+  try {
+    QRcode = await generateQRCode(
+      finalPrice,
+      format(adjustedStartTime, "hh:mm a"),
+      format(adjustedEndTime, "hh:mm a"),
+      format(parseISO(selectedTurfDate), "d MMM yyyy"),
+      turf.name,
+      turf.location
+    );
+  } catch (qrError) {
+    console.error("QR code generation error (non-critical):", qrError.message);
+  }
+
+  const booking = await Booking.create({
+    bookingId: generateBookingId(),
+    user: userId,
+    turf: turf._id,
+    timeSlot: timeSlot._id,
+    sport: normalizedSport,
+    totalPrice: finalPrice,
+    qrCode: QRcode,
+    paymentStatus: "paid",
+    status: "confirmed",
+    payment: { orderId, paymentId },
+  });
+
+  await User.findByIdAndUpdate(userId, { $push: { bookings: booking._id } });
+
+  return { booking, timeSlot, QRcode };
 };
 
 export const verifyPayment = async (req, res) => {
@@ -151,93 +238,17 @@ export const verifyPayment = async (req, res) => {
       return res.status(400).json({ success: false, message: "Payment amount does not match booking price" });
     }
 
-    // 2. CONFLICT CHECK: Ensure no other active slot overlaps this range (exclude cancelled)
-    const conflictSlot = await TimeSlot.findOne({
-      turf: turfId,
-      status: 'active', // Only check active bookings, exclude cancelled
-      $or: [
-        { startTime: { $lt: adjustedEndTime }, endTime: { $gt: adjustedStartTime } },
-      ],
+    const { booking, timeSlot, QRcode } = await createConfirmedBooking({
+      userId,
+      turf,
+      adjustedStartTime,
+      adjustedEndTime,
+      selectedTurfDate,
+      normalizedSport,
+      finalPrice,
+      orderId,
+      paymentId,
     });
-
-    if (conflictSlot) {
-      return res.status(409).json({ success: false, message: "Slot already booked by another transaction" });
-    }
-
-    // 3. CREATE DATA: One range-based TimeSlot
-    let timeSlot;
-    try {
-      timeSlot = await TimeSlot.create({
-        turf: turfId,
-        user: userId,
-        startTime: adjustedStartTime,
-        endTime: adjustedEndTime,
-        isBooked: true,
-        isOffline: false,
-        sport: normalizedSport,
-        paymentStatus: 'paid',
-        totalPrice: finalPrice,
-        status: 'active'
-      });
-      console.log("TimeSlot created successfully:", timeSlot._id);
-    } catch (tsError) {
-      console.error("TimeSlot creation error:", tsError.message);
-      throw new Error(`Failed to create time slot: ${tsError.message}`);
-    }
-
-    let QRcode = '';
-    try {
-      QRcode = await generateQRCode(
-        finalPrice,
-        format(adjustedStartTime, "hh:mm a"),
-        format(adjustedEndTime, "hh:mm a"),
-        format(parseISO(selectedTurfDate), "d MMM yyyy"),
-        turf.name,
-        turf.location
-      );
-      console.log("QR code generated successfully");
-    } catch (qrError) {
-      console.error("QR code generation error (non-critical):", qrError.message);
-      // Continue with empty QR code, don't fail the entire booking
-      QRcode = '';
-    }
-
-    // Generate unique booking ID before creating booking
-    const bookingId = generateBookingId();
-
-    let booking;
-    try {
-      booking = await Booking.create({
-        bookingId,
-        user: userId,
-        turf: turfId,
-        timeSlot: timeSlot._id,
-        sport: normalizedSport,
-        totalPrice: finalPrice,
-        qrCode: QRcode,
-        paymentStatus: "paid",
-        status: "confirmed",
-        payment: { orderId, paymentId },
-      });
-      console.log("Booking created successfully:", booking._id);
-    } catch (bookingError) {
-      console.error("Booking creation error:", bookingError.message);
-      // Delete the timeSlot we created
-      try {
-        await TimeSlot.deleteOne({ _id: timeSlot._id });
-      } catch (e) {
-        console.error("Failed to cleanup timeSlot:", e.message);
-      }
-      throw new Error(`Failed to create booking: ${bookingError.message}`);
-    }
-
-    try {
-      await User.findByIdAndUpdate(userId, { $push: { bookings: booking._id } });
-      console.log("User bookings array updated");
-    } catch (userError) {
-      console.error("User update error:", userError.message);
-      throw new Error(`Failed to update user bookings: ${userError.message}`);
-    }
 
     // Send Email
     try {
@@ -256,6 +267,7 @@ export const verifyPayment = async (req, res) => {
       userName: user.name,
       bookingType: "Online",
     }).catch((e) => console.error("Booking notification error:", e));
+    await PendingBooking.deleteOne({ orderId });
 
     return res.status(200).json({ success: true, message: "Booking successful!" });
   } catch (error) {
@@ -268,6 +280,80 @@ export const verifyPayment = async (req, res) => {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
     return res.status(500).json({ success: false, message: error.message || "Internal Server Error" });
+  }
+};
+
+export const razorpayCallback = async (req, res) => {
+  try {
+    const paymentId = req.body.razorpay_payment_id;
+    const orderId = req.body.razorpay_order_id;
+    const razorpaySignature = req.body.razorpay_signature;
+    const redirectBase = process.env.USER_URL || "http://localhost:5173";
+
+    if (!paymentId || !orderId || !razorpaySignature) {
+      return res.redirect(`${redirectBase}/auth/booking-history?payment=failed`);
+    }
+
+    const existingBooking = await Booking.findOne({ "payment.orderId": orderId });
+    if (existingBooking) {
+      return res.redirect(`${redirectBase}/auth/booking-history?payment=success`);
+    }
+
+    const hmac = crypto.createHmac("sha256", process.env.RAZORPAY_KEY_SECRET);
+    hmac.update(`${orderId}|${paymentId}`);
+    if (hmac.digest("hex") !== razorpaySignature) {
+      return res.redirect(`${redirectBase}/auth/booking-history?payment=failed`);
+    }
+
+    const draft = await PendingBooking.findOne({ orderId });
+    if (!draft) {
+      return res.redirect(`${redirectBase}/auth/booking-history?payment=failed`);
+    }
+
+    const { turf, adjustedStartTime, adjustedEndTime, finalPrice } = await getBookingInput({
+      turfId: draft.turf,
+      startTime: draft.startTime.toISOString(),
+      endTime: draft.endTime.toISOString(),
+    });
+
+    const { booking, timeSlot, QRcode } = await createConfirmedBooking({
+      userId: draft.user,
+      turf,
+      adjustedStartTime,
+      adjustedEndTime,
+      selectedTurfDate: draft.selectedTurfDate,
+      normalizedSport: draft.sport,
+      finalPrice,
+      orderId,
+      paymentId,
+    });
+
+    const user = await User.findById(draft.user);
+    if (user?.email) {
+      try {
+        const htmlContent = generateHTMLContent(
+          turf.name, turf.location, format(parseISO(draft.selectedTurfDate), "d MMM yyyy"),
+          format(adjustedStartTime, "hh:mm a"), format(adjustedEndTime, "hh:mm a"),
+          finalPrice, QRcode
+        );
+        await generateEmail(user.email, "Booking Confirmation", htmlContent);
+      } catch (e) { console.error("Email error:", e); }
+    }
+
+    notifyBookingCreated({
+      booking,
+      turf,
+      timeSlot,
+      userName: user?.name,
+      bookingType: "Online",
+    }).catch((e) => console.error("Booking notification error:", e));
+
+    await PendingBooking.deleteOne({ orderId });
+    return res.redirect(`${redirectBase}/auth/booking-history?payment=success`);
+  } catch (error) {
+    console.error("Error in razorpayCallback:", error);
+    const redirectBase = process.env.USER_URL || "http://localhost:5173";
+    return res.redirect(`${redirectBase}/auth/booking-history?payment=failed`);
   }
 };
 
