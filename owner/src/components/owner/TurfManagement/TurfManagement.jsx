@@ -3,7 +3,6 @@ import useTurfManagement from "@hooks/owner/useTurfManagement";
 import EditTurfForm from "./EditTurfForm";
 import TurfCardSkeleton from "./TurfCardSkeleton";
 import TurfCard from "./TurfCard";
-import HomeSlideshowManager from "./HomeSlideshowManager";
 
 const TurfManagement = () => {
   const { turfs, isLoading, error, fetchTurfs, editTurf } = useTurfManagement();
@@ -58,7 +57,6 @@ const TurfManagement = () => {
               <div className="w-full">
                 <TurfCard turf={primaryTurf} onEdit={() => handleEdit(primaryTurf)} />
               </div>
-              <HomeSlideshowManager />
               {hiddenTurfsCount > 0 && (
                 <p className="mt-4 text-center text-xs text-warning">
                   {hiddenTurfsCount} extra turf record{hiddenTurfsCount > 1 ? "s are" : " is"} still stored, but the UI is now focused on the primary venue only.

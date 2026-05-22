@@ -5,6 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { format, setHours, setMinutes } from 'date-fns';
 import { Camera, Clock, DollarSign, MapPin, Tag, X, Info } from 'lucide-react';
 import useEditTurfForm from "@hooks/owner/useEditTurfForm";
+import HomeSlideshowManager from "./HomeSlideshowManager";
 
 const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
   const [sportTypes, setSportTypes] = useState(turf.sportTypes || []);
@@ -80,7 +81,7 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
 
       {/* Modern Tab Navigation */}
       <div className="flex bg-base-200 p-1 gap-1 flex-shrink-0 overflow-x-auto">
-        {["basic", "pricing", "sports"].map((tab) => (
+        {["basic", "pricing", "sports", "slideshow"].map((tab) => (
           <button
             key={tab}
             type="button"
@@ -255,6 +256,12 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
                 ))}
               </div>
             </div>
+          </div>
+        )}
+
+        {activeTab === "slideshow" && (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <HomeSlideshowManager />
           </div>
         )}
       </div>

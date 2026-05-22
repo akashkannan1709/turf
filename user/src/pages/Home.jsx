@@ -11,12 +11,18 @@ import banner1 from "/banner-1.png"
 import banner2 from "/banner-2.png"
 import banner3 from "/banner-3.png"
  
-const defaultSlides = [openingSlide, banner1, banner2, banner3];
+const defaultSlides = [
+  { _id: "default-opening", image: openingSlide },
+  { _id: "default-banner-1", image: banner1 },
+  { _id: "default-banner-2", image: banner2 },
+  { _id: "default-banner-3", image: banner3 },
+];
 
 const Home = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
   const { turfs, loading } = useTurfData();
   const [homeSlides, setHomeSlides] = useState(defaultSlides);
+  const [slideDurationSeconds, setSlideDurationSeconds] = useState(10);
   const primaryTurf = turfs[0];
   const amenities = [
     { title: "Artificial Turf", image: "/turf.png" },
@@ -35,9 +41,16 @@ const Home = () => {
     const fetchHomeSlides = async () => {
       try {
         const response = await axiosInstance.get("/api/user/turf/home-slides");
-        const slides = (response.data?.slides || []).map((slide) => slide.image).filter(Boolean);
-        if (isMounted && slides.length) {
-          setHomeSlides(slides);
+        const slides = (response.data?.slides || []).slice(0, 5);
+        const hiddenDefaultSlideIds = response.data?.settings?.hiddenDefaultSlideIds || [];
+        const activeDefaultSlides = defaultSlides.filter(
+          (slide) => !hiddenDefaultSlideIds.includes(slide._id)
+        );
+        if (isMounted) {
+          setHomeSlides([...activeDefaultSlides, ...slides].slice(0, 5));
+        }
+        if (isMounted && response.data?.settings?.durationSeconds) {
+          setSlideDurationSeconds(response.data.settings.durationSeconds);
         }
       } catch (error) {
         console.error("Unable to load home slides:", error);
@@ -56,7 +69,7 @@ const Home = () => {
       <div className="hero min-h-[74vh] max-w-full overflow-hidden px-4 pt-0 md:px-6">
         <div className="hero-content w-full max-w-full flex-col gap-6 overflow-hidden px-0 lg:flex-row-reverse lg:items-center lg:gap-10">
           <div className="w-full max-w-full lg:w-[56%]">
-            <Carousel slides={homeSlides} />
+            <Carousel slides={homeSlides} durationSeconds={slideDurationSeconds} />
           </div>
           <div className="w-full max-w-full animate-zoom-in lg:w-[44%]">
             <p className="mb-3 text-left text-xs font-bold uppercase tracking-[0.28em] text-emerald-700">

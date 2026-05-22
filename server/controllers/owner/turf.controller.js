@@ -3,6 +3,33 @@ import cloudinary from "../../utils/cloudinary.js";
 import Turf from "../../models/turf.model.js";
 import chalk from "chalk";
 import HomeSlide from "../../models/homeSlide.model.js";
+import HomeSlideSetting from "../../models/homeSlideSetting.model.js";
+
+const MAX_HOME_SLIDES = 5;
+const DEFAULT_HOME_SLIDE_DURATION = 10;
+
+const getHomeSlideSettings = async () => {
+  const settings = await HomeSlideSetting.findOneAndUpdate(
+    { key: "home" },
+    { $setOnInsert: { durationSeconds: DEFAULT_HOME_SLIDE_DURATION, hiddenDefaultSlideIds: [] } },
+    { new: true, upsert: true }
+  );
+
+  return {
+    durationSeconds: settings.durationSeconds || DEFAULT_HOME_SLIDE_DURATION,
+    hiddenDefaultSlideIds: settings.hiddenDefaultSlideIds || [],
+  };
+};
+
+const normalizeDurationSeconds = (durationSeconds) => {
+  const value = Number(durationSeconds);
+
+  if (!Number.isFinite(value)) {
+    return null;
+  }
+
+  return Math.min(60, Math.max(3, Math.round(value)));
+};
 
 const pricingFields = [
   "weekdayMorning",
@@ -141,10 +168,58 @@ export const getTurfByOwner = async (req, res) => {
 
 export const getHomeSlidesForOwner = async (req, res) => {
   try {
-    const slides = await HomeSlide.find({}).sort({ order: 1, createdAt: -1 });
-    return res.status(200).json({ slides });
+    const [slides, settings] = await Promise.all([
+      HomeSlide.find({}).sort({ order: 1, createdAt: -1 }).limit(MAX_HOME_SLIDES),
+      getHomeSlideSettings(),
+    ]);
+
+    return res.status(200).json({ slides, settings, maxSlides: MAX_HOME_SLIDES });
   } catch (err) {
     console.error("Error getting home slides", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const updateHomeSlideSettings = async (req, res) => {
+  const update = {};
+
+  if (req.body?.durationSeconds !== undefined) {
+    const durationSeconds = normalizeDurationSeconds(req.body.durationSeconds);
+
+    if (!durationSeconds) {
+      return res.status(400).json({ success: false, message: "Enter a valid duration" });
+    }
+
+    update.durationSeconds = durationSeconds;
+  }
+
+  if (req.body?.hiddenDefaultSlideIds !== undefined) {
+    update.hiddenDefaultSlideIds = Array.isArray(req.body.hiddenDefaultSlideIds)
+      ? [...new Set(req.body.hiddenDefaultSlideIds.filter((slideId) => typeof slideId === "string"))]
+      : [];
+  }
+
+  if (!Object.keys(update).length) {
+    return res.status(400).json({ success: false, message: "No slideshow settings provided" });
+  }
+
+  try {
+    const settings = await HomeSlideSetting.findOneAndUpdate(
+      { key: "home" },
+      update,
+      { new: true, upsert: true, runValidators: true }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Slideshow settings updated",
+      settings: {
+        durationSeconds: settings.durationSeconds,
+        hiddenDefaultSlideIds: settings.hiddenDefaultSlideIds || [],
+      },
+    });
+  } catch (err) {
+    console.error(chalk.red("Error updating home slide settings:", err.message));
     return res.status(500).json({ success: false, message: err.message });
   }
 };
@@ -157,11 +232,19 @@ export const addHomeSlide = async (req, res) => {
   }
 
   try {
+    const slideCount = await HomeSlide.countDocuments();
+
+    if (slideCount >= MAX_HOME_SLIDES) {
+      return res.status(400).json({
+        success: false,
+        message: `You can add only ${MAX_HOME_SLIDES} home slideshow images`,
+      });
+    }
+
     const uploadedImage = await cloudinary.uploader.upload(req.file.path, {
       folder: "TurfSpot/home-slides",
     });
 
-    const slideCount = await HomeSlide.countDocuments();
     const slide = await HomeSlide.create({
       image: uploadedImage.secure_url,
       publicId: uploadedImage.public_id,
