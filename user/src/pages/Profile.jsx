@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { logout, updateUser } from "../redux/slices/authSlice";
+import { clearAuthState } from "../utils/authStorage";
 import axiosInstance from "../hooks/useAxiosInstance";
 import { toast } from "react-toastify";
 import {
@@ -103,6 +104,7 @@ const Profile = () => {
   };
 
   const handleLogout = () => {
+    clearAuthState();
     dispatch(logout());
     navigate("/login");
   };

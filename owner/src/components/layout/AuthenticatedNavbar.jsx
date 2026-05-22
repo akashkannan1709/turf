@@ -7,6 +7,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import axiosInstance from "../../hooks/useAxiosInstance.js";
 import { getOneSignalPlayerId } from "../../services/oneSignal.js";
+import { clearAuthState } from "@utils/authStorage";
 
 const AuthenticatedNavbar = ({ toggleSidebar }) => {
   const dispatch = useDispatch();
@@ -15,7 +16,9 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
   const [savingNotification, setSavingNotification] = useState(false);
  const path = role === "admin" ? "/admin" : "/owner";
   const handleLogout = () => {
+    clearAuthState();
     dispatch(logout());
+    delete axiosInstance.defaults.headers.common.Authorization;
     navigate("/", { replace: true });
   };
 

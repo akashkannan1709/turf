@@ -7,21 +7,27 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use((config) => {
   let token = null;
   try {
-    const persistedUser = localStorage.getItem("persist:root");
-    if (persistedUser) {
-      const parsedUser = JSON.parse(persistedUser);
-      if (parsedUser.auth) {
-        const parsedAuth = JSON.parse(parsedUser.auth);
-        token = parsedAuth.token;
+    const rawAuth = localStorage.getItem("owner_auth");
+    if (rawAuth) {
+      const parsedAuth = JSON.parse(rawAuth);
+      token = parsedAuth.token;
+    } else {
+      const persistedUser = localStorage.getItem("persist:root");
+      if (persistedUser) {
+        const parsedUser = JSON.parse(persistedUser);
+        if (parsedUser.auth) {
+          const parsedAuth = JSON.parse(parsedUser.auth);
+          token = parsedAuth.token;
+        }
       }
     }
   } catch (error) {
-    console.error("Error parsing persisted user data:", error);
+    console.error("Error parsing persisted owner auth data:", error);
   }
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
-  }  
+  }
 
   return config;
 });
@@ -38,6 +44,7 @@ axiosInstance.interceptors.response.use(
         message === "Unauthorized: Invalid or expired token")
     ) {
       localStorage.removeItem("persist:root");
+      localStorage.removeItem("owner_auth");
       delete axiosInstance.defaults.headers.common.Authorization;
 
       if (window.location.pathname !== "/login") {
