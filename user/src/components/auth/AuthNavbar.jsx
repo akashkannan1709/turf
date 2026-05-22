@@ -2,11 +2,13 @@ import { Link, useNavigate } from "react-router-dom";
 import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
 import { logout } from "../../redux/slices/authSlice.js";
 import { useDispatch } from "react-redux";
+import { clearAuthState } from "../../utils/authStorage";
 
 export default function AuthNavbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const handleLogout = () => {
+    clearAuthState();
     dispatch(logout());
     navigate("/", { replace: true });
   };

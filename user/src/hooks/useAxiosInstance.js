@@ -40,12 +40,7 @@ axiosInstance.interceptors.response.use(
         message === "Invalid or expired token")
     ) {
       localStorage.removeItem("persist:user");
-      delete axiosInstance.defaults.headers.common.Authorization;
-
-      const isProtectedUserPath = window.location.pathname.startsWith("/auth");
-      if (isProtectedUserPath) {
-        window.location.href = "/login";
-      }
+      localStorage.removeItem("j4turf_user_auth");
     }
 
     return Promise.reject(error);

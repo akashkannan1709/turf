@@ -1,14 +1,13 @@
 import { useEffect } from "react";
-import OneSignal from "react-onesignal";
 import { useSelector } from "react-redux";
 import axiosInstance from "../../hooks/useAxiosInstance";
-import { getOneSignalPlayerId, initOneSignal } from "../../services/oneSignal";
+import { getOneSignalPlayerId, initOneSignal, isMedianOneSignalAvailable, isOneSignalAllowedHost } from "../../services/oneSignal";
 
 const OneSignalRegistrar = () => {
   const { isAuthenticated, role } = useSelector((state) => state?.auth || {});
 
   useEffect(() => {
-    if (!isAuthenticated || !["admin", "owner"].includes(role)) return;
+    if (!isAuthenticated || !["admin", "owner"].includes(role) || !isOneSignalAllowedHost()) return;
 
     let isMounted = true;
 
@@ -22,9 +21,12 @@ const OneSignalRegistrar = () => {
         await initOneSignal();
         await savePlayerId(await getOneSignalPlayerId());
 
-        OneSignal.User.PushSubscription.addEventListener("change", (event) => {
-          savePlayerId(event.current?.id);
-        });
+        if (!isMedianOneSignalAvailable()) {
+          const { default: OneSignal } = await import("react-onesignal");
+          OneSignal.User.PushSubscription.addEventListener("change", (event) => {
+            savePlayerId(event.current?.id);
+          });
+        }
       } catch (error) {
         console.error("OneSignal setup failed:", error);
       }

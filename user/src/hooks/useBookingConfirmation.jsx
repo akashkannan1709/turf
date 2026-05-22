@@ -3,7 +3,6 @@ import toast from "react-hot-toast";
 import axiosInstance from "./useAxiosInstance";
 import { createOrder, handlePayment } from "../config/razorpay";
 import calculatePrice from "../utils/calculatePrice";
-import "https://checkout.razorpay.com/v1/checkout.js";
 import { useNavigate } from "react-router-dom";
 
 const useBookingConfirmation = (
@@ -69,6 +68,8 @@ const useBookingConfirmation = (
         id,
         startTime: startTimeISO,
         endTime: endTimeISO,
+        selectedTurfDate,
+        sport: selectedSport?.toLowerCase() || 'cricket',
       });
       setLoading(false);
 

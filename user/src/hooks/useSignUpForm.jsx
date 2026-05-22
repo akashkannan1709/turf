@@ -6,7 +6,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import {login} from "../redux/slices/authSlice"
+import { login } from "../redux/slices/authSlice";
+import { saveAuthState } from "../utils/authStorage";
 
 const registerSchema = yup.object().shape({
   name: yup.string().required("Name is required"),
@@ -54,6 +55,7 @@ const useSignUpForm = () => {
       const result = await response.data;
       toast.success(result.message);
       dispatch(login({ token: result.token, user: result.user }));
+      saveAuthState({ token: result.token, user: result.user });
       navigate("/auth", { replace: true });
       axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;
     } catch (error) {

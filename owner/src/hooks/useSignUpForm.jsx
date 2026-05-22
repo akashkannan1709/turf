@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { login } from "../redux/slices/authSlice";
+import { saveAuthState } from "@utils/authStorage";
  
 const registerSchema = yup.object().shape({
   name: yup.string().required("Name is required"),
@@ -57,12 +58,14 @@ const useSignUpForm = () => {
         data
       );
       const result = await response.data;
-        dispatch(login({ token: result.token, role: result.role }));
-        if (result.role === "owner") {
-          navigate("/owner");
-        } else if (result.role === "admin") {
-          navigate("/admin");
-        }
+      dispatch(login({ token: result.token, role: result.role }));
+      saveAuthState({ token: result.token, role: result.role });
+      axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;
+      if (result.role === "owner") {
+        navigate("/owner");
+      } else if (result.role === "admin") {
+        navigate("/admin");
+      }
         
     } catch (error){
        if (error.response) {
