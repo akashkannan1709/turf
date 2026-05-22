@@ -7,7 +7,29 @@ let initPromise = null;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const getMedianOneSignalInfo = async () => {
+  const median = window.median;
+  if (!median?.onesignal) return null;
+
+  if (typeof median.onesignal.onesignalInfo === "function") {
+    return median.onesignal.onesignalInfo();
+  }
+
+  if (typeof median.onesignal.info === "function") {
+    return median.onesignal.info();
+  }
+
+  return null;
+};
+
+const getMedianPlayerId = (oneSignalInfo) => {
+  return oneSignalInfo?.subscription?.id || oneSignalInfo?.oneSignalUserId || null;
+};
+
+export const isMedianOneSignalAvailable = () => Boolean(window.median?.onesignal);
+
 export const initOneSignal = async () => {
+  if (isMedianOneSignalAvailable()) return null;
   if (initPromise) return initPromise;
 
   initPromise = OneSignal.init({
@@ -33,6 +55,11 @@ export const initOneSignal = async () => {
 };
 
 export const getOneSignalPlayerId = async ({ retries = 10, delay = 500 } = {}) => {
+  if (isMedianOneSignalAvailable()) {
+    const oneSignalInfo = await getMedianOneSignalInfo();
+    return getMedianPlayerId(oneSignalInfo);
+  }
+
   await initOneSignal();
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
