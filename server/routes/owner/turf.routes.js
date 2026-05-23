@@ -3,6 +3,10 @@ import { Router } from "express";
   turfRegister,
   getTurfByOwner,
   editTurfById,
+  getHomeSlidesForOwner,
+  addHomeSlide,
+  deleteHomeSlide,
+  updateHomeSlideSettings,
 } from "../../controllers/owner/turf.controller.js";
 import upload from "../../middleware/uploads/upload.middleware.js";
 import verifyOwnerToken from "../../middleware/jwt/owner.middleware.js";
@@ -18,6 +22,10 @@ turfRouter.post(
 );
 
 turfRouter.get("/all", verifyOwnerToken, getTurfByOwner);
+turfRouter.get("/home-slides", verifyOwnerToken, getHomeSlidesForOwner);
+turfRouter.put("/home-slides/settings", verifyOwnerToken, updateHomeSlideSettings);
+turfRouter.post("/home-slides", verifyOwnerToken, upload.single("image"), addHomeSlide);
+turfRouter.delete("/home-slides/:slideId", verifyOwnerToken, deleteHomeSlide);
 turfRouter.put("/:id", verifyOwnerToken, upload.single("image"), editTurfById);
 
 

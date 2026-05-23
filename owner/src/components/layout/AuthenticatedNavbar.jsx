@@ -6,7 +6,7 @@ import { logout } from "@redux/slices/authSlice.js";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import axiosInstance from "../../hooks/useAxiosInstance.js";
-import { getOneSignalPlayerId } from "../../services/oneSignal.js";
+import { getOneSignalStatus } from "../../services/oneSignal.js";
 import { clearAuthState } from "@utils/authStorage";
 
 const AuthenticatedNavbar = ({ toggleSidebar }) => {
@@ -25,10 +25,24 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
   const handleEnableNotifications = async () => {
     try {
       setSavingNotification(true);
-      const playerId = await getOneSignalPlayerId({ retries: 16, delay: 750 });
+      const notificationStatus = await getOneSignalStatus({ retries: 16, delay: 750 });
+      const { playerId, mode, optedOut, hasBridge } = notificationStatus;
 
       if (!playerId) {
-        toast.error("Notification subscription was not created. Check browser permission and OneSignal Web Push setup.");
+        if (mode === "median") {
+          toast.error(
+            hasBridge
+              ? "Native notification subscription was not found. Allow notifications for this app and reopen it."
+              : "Median OneSignal is not available in this app build. Enable OneSignal in Median and rebuild the app."
+          );
+          return;
+        }
+
+        toast.error(
+          optedOut
+            ? "Browser notifications are blocked. Allow notifications for this site and try again."
+            : "Notification subscription was not created. Check OneSignal Web Push setup."
+        );
         return;
       }
 
