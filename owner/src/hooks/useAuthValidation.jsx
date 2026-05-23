@@ -52,8 +52,7 @@ export const useAuthValidation = () => {
       axiosInstance.defaults.headers.common.Authorization = `Bearer ${token}`;
     }
 
-    if (!isAuthenticated) {
-      clearAuthState();
+    if (!isAuthenticated && !persistedAuth?.token) {
       delete axiosInstance.defaults.headers.common.Authorization;
     }
   }, [token, role, isAuthenticated, dispatch]);

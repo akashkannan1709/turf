@@ -10,37 +10,74 @@ const ONE_SIGNAL_HOSTS = [
 ];
 
 let initPromise = null;
-let latestMedianOneSignalInfo = null;
+let latestMedianOneSignalInfo = hasWindow() ? window.__medianOneSignalInfo : null;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const hasWindow = () => typeof window !== "undefined";
 
 if (hasWindow()) {
+  const previousMedianCallback = window.median_onesignal_info;
+
   window.median_onesignal_info = (oneSignalInfo) => {
+    if (typeof previousMedianCallback === "function") {
+      previousMedianCallback(oneSignalInfo);
+    }
+
+    window.__medianOneSignalInfo = oneSignalInfo;
     latestMedianOneSignalInfo = oneSignalInfo;
   };
 }
 
+const normalizeOneSignalInfo = (oneSignalInfo) => {
+  if (!oneSignalInfo) return null;
+
+  if (typeof oneSignalInfo === "string") {
+    try {
+      return JSON.parse(oneSignalInfo);
+    } catch {
+      return null;
+    }
+  }
+
+  return oneSignalInfo.oneSignalInfo || oneSignalInfo.data || oneSignalInfo;
+};
+
+const saveLatestMedianInfo = (oneSignalInfo) => {
+  const normalizedInfo = normalizeOneSignalInfo(oneSignalInfo);
+  if (!normalizedInfo) return null;
+
+  latestMedianOneSignalInfo = normalizedInfo;
+
+  if (hasWindow()) {
+    window.__medianOneSignalInfo = normalizedInfo;
+  }
+
+  return normalizedInfo;
+};
+
 export const isMedianApp = () => {
   if (!hasWindow()) return false;
-  return Boolean(window.median || latestMedianOneSignalInfo);
+  return Boolean(window.median || window.gonative || latestMedianOneSignalInfo || window.__medianOneSignalInfo);
 };
 
 const getMedianOneSignalInfo = async () => {
   if (!hasWindow()) return null;
 
-  const median = window.median;
+  const median = window.median || window.gonative;
 
   if (typeof median?.onesignal?.onesignalInfo === "function") {
-    const info = await median.onesignal.onesignalInfo();
-    latestMedianOneSignalInfo = info;
+    const info = saveLatestMedianInfo(await median.onesignal.onesignalInfo());
+    return info;
+  }
+
+  if (median?.onesignal?.onesignalInfo && typeof median.onesignal.onesignalInfo.then === "function") {
+    const info = saveLatestMedianInfo(await median.onesignal.onesignalInfo);
     return info;
   }
 
   if (typeof median?.onesignal?.info === "function") {
-    const info = await median.onesignal.info();
+    const info = saveLatestMedianInfo(await median.onesignal.info());
     if (info) {
-      latestMedianOneSignalInfo = info;
       return info;
     }
 
@@ -51,16 +88,23 @@ const getMedianOneSignalInfo = async () => {
     median.run.onesignalInfo();
   }
 
-  return latestMedianOneSignalInfo;
+  return saveLatestMedianInfo(latestMedianOneSignalInfo || window.__medianOneSignalInfo);
 };
 
 const getMedianPlayerId = (oneSignalInfo) => {
+  const subscription = oneSignalInfo?.subscription || oneSignalInfo?.pushSubscription || {};
+
   return (
-    oneSignalInfo?.subscription?.id ||
-    oneSignalInfo?.pushSubscription?.id ||
+    subscription?.id ||
+    subscription?.subscriptionId ||
+    subscription?.token ||
+    subscription?.playerId ||
     oneSignalInfo?.oneSignalId ||
     oneSignalInfo?.oneSignalUserId ||
     oneSignalInfo?.userId ||
+    oneSignalInfo?.externalUserId ||
+    oneSignalInfo?.subscriptionId ||
+    oneSignalInfo?.pushSubscriptionId ||
     oneSignalInfo?.playerId ||
     null
   );
@@ -76,7 +120,8 @@ const isMedianOptedOut = (oneSignalInfo) => {
 
 export const isMedianOneSignalAvailable = () => {
   if (!hasWindow()) return false;
-  return Boolean(window.median?.onesignal || latestMedianOneSignalInfo);
+  const median = window.median || window.gonative;
+  return Boolean(median?.onesignal || latestMedianOneSignalInfo || window.__medianOneSignalInfo);
 };
 
 export const getOneSignalStatus = async ({ retries = 10, delay = 500 } = {}) => {
@@ -96,7 +141,7 @@ export const getOneSignalStatus = async ({ retries = 10, delay = 500 } = {}) => 
       playerId: null,
       mode: "median",
       optedOut: isMedianOptedOut(latestMedianOneSignalInfo),
-      hasBridge: Boolean(hasWindow() && window.median?.onesignal),
+      hasBridge: Boolean(hasWindow() && (window.median?.onesignal || window.gonative?.onesignal)),
     };
   }
 

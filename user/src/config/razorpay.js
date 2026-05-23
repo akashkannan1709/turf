@@ -13,8 +13,6 @@ const loadRazorpayScript = () => {
   });
 };
 
-const isMedianApp = () => Boolean(window.median);
-
 export const createOrder = async (bookingDetails) => {
   const response = await axiosInstance.post(
     "/api/user/bookings/create-order",
@@ -31,7 +29,6 @@ export const handlePayment = async (order,user) => {
         return;
       }
 
-      const callbackBaseUrl = axiosInstance.defaults.baseURL || window.location.origin;
     const options = {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
       amount: order.amount,
@@ -59,12 +56,6 @@ export const handlePayment = async (order,user) => {
         },
       },
     };
-
-    if (isMedianApp()) {
-      options.callback_url = `${callbackBaseUrl}/api/user/bookings/razorpay-callback`;
-      options.redirect = true;
-      delete options.handler;
-    }
 
     const rzp1 = new window.Razorpay(options);
     rzp1.open();

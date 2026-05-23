@@ -9,6 +9,6 @@ export function generateUserToken(user) {
 export const generateOwnerToken = (owner) => {
     const { role, _id } = owner;
     return jwt.sign({ id: _id.toString(), role }, process.env.JWT_SECRET, {
-        expiresIn: "1d"
+        expiresIn: "30d"
     })
 }
