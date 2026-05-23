@@ -1,4 +1,5 @@
 import axios from "axios";
+import { clearAuthState, getAuthState } from "../utils/authStorage";
 
 const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_BACKEND_URL || "https://turf-spot-be.vercel.app",
@@ -7,10 +8,9 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use((config) => {
   let token = null;
   try {
-    const rawAuth = localStorage.getItem("owner_auth");
-    if (rawAuth) {
-      const parsedAuth = JSON.parse(rawAuth);
-      token = parsedAuth.token;
+    const storedAuth = getAuthState();
+    if (storedAuth?.token) {
+      token = storedAuth.token;
     } else {
       const persistedUser = localStorage.getItem("persist:root");
       if (persistedUser) {
@@ -44,7 +44,7 @@ axiosInstance.interceptors.response.use(
         message === "Unauthorized: Invalid or expired token")
     ) {
       localStorage.removeItem("persist:root");
-      localStorage.removeItem("owner_auth");
+      clearAuthState();
       delete axiosInstance.defaults.headers.common.Authorization;
 
       if (window.location.pathname !== "/login") {
