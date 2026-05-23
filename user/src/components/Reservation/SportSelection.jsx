@@ -10,7 +10,6 @@ const SportSelection = ({ sports, selectedSport, handleSportChange }) => {
       <div className="flex flex-wrap gap-3">
         {sports.map((sport) => {
           const sportLabel = getSportLabel(sport);
-
           return (
             <button
               key={sport}
