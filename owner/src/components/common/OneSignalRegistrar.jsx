@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import axiosInstance from "../../hooks/useAxiosInstance";
-import { getOneSignalPlayerId, initOneSignal, isMedianOneSignalAvailable } from "../../services/oneSignal";
+import { getOneSignalPlayerId, initOneSignal, isMedianOneSignalAvailable, isOneSignalAllowedHost } from "../../services/oneSignal";
 
 const OneSignalRegistrar = () => {
   const { isAuthenticated, role } = useSelector((state) => state?.auth || {});
 
   useEffect(() => {
-    if (!isAuthenticated || !["admin", "owner"].includes(role)) return;
+    if (!isAuthenticated || !["admin", "owner"].includes(role) || !isOneSignalAllowedHost()) return;
 
     let isMounted = true;
 

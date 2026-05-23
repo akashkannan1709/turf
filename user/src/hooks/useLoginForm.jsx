@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { login } from "../redux/slices/authSlice";
 import { useDispatch } from "react-redux";
+import { saveAuthState } from "../utils/authStorage";
 
 const loginSchema = yup.object().shape({
   email: yup
@@ -41,6 +42,7 @@ const useLoginForm = () => {
       const result = await response.data;
       toast.success(result.message);
       dispatch(login({ token: result.token, user: result.user }));
+      saveAuthState({ token: result.token, user: result.user });
       navigate("/auth", { replace: true });
       axiosInstance.defaults.headers.common[
         "Authorization"

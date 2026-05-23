@@ -5,8 +5,9 @@ import { useState } from "react";
 import axiosInstance from "./useAxiosInstance";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
-import {login} from "../redux/slices/authSlice";
+import { login } from "../redux/slices/authSlice";
 import { useNavigate } from "react-router-dom";
+import { saveAuthState } from "@utils/authStorage";
 
 const loginSchema = yup.object().shape({
   email: yup
@@ -38,16 +39,17 @@ const useLoginForm = () => {
   const onSubmit = async (data) => {
    setLoading(true);
     try {
-      const response = await axiosInstance.post("api/owner/auth/login", data);
+      const response = await axiosInstance.post("/api/owner/auth/login", data);
       const result = await response.data;
-      dispatch(login({token:result.token,role:result.role}));
-      if(result.role === "owner") {
+      dispatch(login({ token: result.token, role: result.role }));
+      saveAuthState({ token: result.token, role: result.role });
+      if (result.role === "owner") {
         navigate("/owner");
-      }else if(result.role === "admin" || result.role === "reception") {
+      } else if (result.role === "admin" || result.role === "reception") {
         navigate("/admin");
       }
-       axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;
-      toast.success(result.message);      
+      axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;
+      toast.success(result.message);
     } catch (error) {
       console.error(error, "error");
       if(error.response) {
