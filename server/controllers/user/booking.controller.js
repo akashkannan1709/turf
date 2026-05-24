@@ -66,8 +66,13 @@ export const createOrder = async (req, res) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
     const userId = req.user.user;
-    const { id: turfId, startTime, endTime, selectedTurfDate, sport } = req.body;
-    const normalizedSport = sport?.toLowerCase() || "cricket";
+    const { id: turfId, startTime, endTime, selectedTurfDate, sport, eventName = "" } = req.body;
+    const normalizedSport = sport?.toLowerCase().includes("event") ? "event" : sport?.toLowerCase() || "cricket";
+    const normalizedEventName = normalizedSport === "event" ? String(eventName).trim() : "";
+
+    if (normalizedSport === "event" && !normalizedEventName) {
+      return res.status(400).json({ message: "Event name is required" });
+    }
 
     const user = await User.findById(userId).select("name email");
     if (!user) return res.status(400).json({ message: "User not found" });
@@ -107,6 +112,7 @@ export const createOrder = async (req, res) => {
         endTime: adjustedEndTime,
         selectedTurfDate: selectedTurfDate || format(adjustedStartTime, "yyyy-MM-dd"),
         sport: normalizedSport,
+        eventName: normalizedEventName,
         totalPrice: finalPrice,
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -126,6 +132,7 @@ const createConfirmedBooking = async ({
   adjustedEndTime,
   selectedTurfDate,
   normalizedSport,
+  eventName = "",
   finalPrice,
   orderId,
   paymentId,
@@ -152,6 +159,7 @@ const createConfirmedBooking = async ({
     isBooked: true,
     isOffline: false,
     sport: normalizedSport,
+    eventName,
     paymentStatus: 'paid',
     totalPrice: finalPrice,
     status: 'active'
@@ -177,6 +185,7 @@ const createConfirmedBooking = async ({
     turf: turf._id,
     timeSlot: timeSlot._id,
     sport: normalizedSport,
+    eventName,
     totalPrice: finalPrice,
     qrCode: QRcode,
     paymentStatus: "paid",
@@ -198,13 +207,19 @@ export const verifyPayment = async (req, res) => {
       endTime,
       selectedTurfDate,
       sport,
+      eventName = "",
       paymentId,
       orderId,
       razorpay_signature,
     } = req.body;
 
     // Normalize sport to lowercase
-    const normalizedSport = sport?.toLowerCase() || 'cricket';
+    const normalizedSport = sport?.toLowerCase().includes("event") ? "event" : sport?.toLowerCase() || 'cricket';
+    const normalizedEventName = normalizedSport === "event" ? String(eventName).trim() : "";
+
+    if (normalizedSport === "event" && !normalizedEventName) {
+      return res.status(400).json({ success: false, message: "Event name is required" });
+    }
 
     // 1. IDEMPOTENCY CHECK: If booking exists for this order, return success immediately
     const existingBooking = await Booking.findOne({ "payment.orderId": orderId });
@@ -245,6 +260,7 @@ export const verifyPayment = async (req, res) => {
       adjustedEndTime,
       selectedTurfDate,
       normalizedSport,
+      eventName: normalizedEventName,
       finalPrice,
       orderId,
       paymentId,
@@ -323,6 +339,7 @@ export const razorpayCallback = async (req, res) => {
       adjustedEndTime,
       selectedTurfDate: draft.selectedTurfDate,
       normalizedSport: draft.sport,
+      eventName: draft.eventName,
       finalPrice,
       orderId,
       paymentId,

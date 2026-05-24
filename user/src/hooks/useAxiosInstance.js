@@ -1,7 +1,16 @@
 import axios from "axios";
 
+const rawBackendUrl = import.meta.env.VITE_BACKEND_URL?.trim();
+const defaultBackendUrl = "https://turf-spot-be.vercel.app";
+const isLocalBackend = rawBackendUrl?.startsWith("http://localhost") || rawBackendUrl?.startsWith("http://127.0.0.1");
+const baseURL = import.meta.env.PROD
+  ? rawBackendUrl && !isLocalBackend
+    ? rawBackendUrl
+    : defaultBackendUrl
+  : rawBackendUrl || defaultBackendUrl;
+
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_BACKEND_URL || "https://turf-spot-be.vercel.app",
+  baseURL,
 });
 
 axiosInstance.interceptors.request.use((config) => {

@@ -16,7 +16,7 @@ const useBookingConfirmation = (
   pricing
 ) => {
   const navigate = useNavigate();
-  const confirmReservation = async (selectedSport) => {
+  const confirmReservation = async (selectedSport, eventName = "") => {
     const selectedTurfDate = format(selectedDate, "yyyy-MM-dd");
     const parsedStartTime = parse(selectedStartTime, "hh:mm a", new Date());
 
@@ -64,12 +64,21 @@ const useBookingConfirmation = (
     try {
       setLoading(true);
 
+      const normalizedSport = selectedSport?.toLowerCase() || 'cricket';
+      const normalizedEventName = normalizedSport.includes("event") ? eventName.trim() : "";
+
+      if (normalizedSport.includes("event") && !normalizedEventName) {
+        toast.error("Please specify the event name.");
+        return;
+      }
+
       const order = await createOrder({
         id,
         startTime: startTimeISO,
         endTime: endTimeISO,
         selectedTurfDate,
-        sport: selectedSport?.toLowerCase() || 'cricket',
+        sport: normalizedSport,
+        eventName: normalizedEventName,
       });
       setLoading(false);
 
@@ -81,7 +90,8 @@ const useBookingConfirmation = (
         startTime: startTimeISO,
         endTime: endTimeISO,
         selectedTurfDate,
-        sport: selectedSport?.toLowerCase() || 'cricket',
+        sport: normalizedSport,
+        eventName: normalizedEventName,
         paymentId: razorpayResponse.razorpay_payment_id,
         orderId: razorpayResponse.razorpay_order_id,
         razorpay_signature: razorpayResponse.razorpay_signature,

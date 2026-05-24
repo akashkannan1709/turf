@@ -6,7 +6,8 @@ const bookingSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     turf: { type: mongoose.Schema.Types.ObjectId, ref: "Turf" },
     timeSlot: { type: mongoose.Schema.Types.ObjectId, ref: "TimeSlot" },
-    sport: { type: String, enum: ["cricket", "football", "volleyball"] },
+    sport: { type: String, enum: ["cricket", "football", "volleyball", "event"] },
+    eventName: { type: String, default: "" },
     totalPrice: { type: Number, required: true },
     qrCode: { type: String, default: "" },
     payment: {

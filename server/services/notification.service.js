@@ -27,7 +27,8 @@ export const notifyBookingCreated = async ({ booking, turf, timeSlot, userName, 
   if (!playerIds.length) return;
 
   const title = "New slot booked";
-  const body = `${userName || "A customer"} booked ${turf?.name || "a turf"} (${getBookingWindow(timeSlot)})`;
+  const eventDetail = booking?.eventName ? ` for ${booking.eventName}` : "";
+  const body = `${userName || "A customer"} booked ${turf?.name || "a turf"}${eventDetail} (${getBookingWindow(timeSlot)})`;
   const data = {
     type: "booking_created",
     bookingId: String(booking?._id || ""),

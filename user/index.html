@@ -9,6 +9,38 @@
     <link rel="prefetch" as="image" href="/banner-1.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>J4Turf</title>
+    <script>
+      (function () {
+        function applyMedianPaymentRules(attempt) {
+          var medianBridge = window.median || window.gonative;
+          if (medianBridge && medianBridge.internalExternal && typeof medianBridge.internalExternal.set === "function") {
+            medianBridge.internalExternal.set({
+              rules: [
+                {
+                  id: 1,
+                  regex: "https?://([-\\\\w]+\\\\.)*razorpay\\\\.com/.*",
+                  mode: "internal"
+                },
+                {
+                  id: 2,
+                  regex: "https?://j4turf-user\\\\.vercel\\\\.app/.*",
+                  mode: "internal"
+                }
+              ]
+            });
+            return;
+          }
+
+          if (attempt < 20) {
+            window.setTimeout(function () {
+              applyMedianPaymentRules(attempt + 1);
+            }, 250);
+          }
+        }
+
+        applyMedianPaymentRules(0);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

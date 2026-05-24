@@ -1,8 +1,10 @@
-const SportSelection = ({ sports, selectedSport, handleSportChange }) => {
+const SportSelection = ({ sports, selectedSport, handleSportChange, eventName, setEventName }) => {
   if (!sports || sports.length === 0) return null;
 
   const getSportLabel = (sport) =>
     sport?.toLowerCase() === "tennis" ? "Volleyball" : sport;
+  const isEventSport = (sport) => sport?.trim().toLowerCase().includes("event");
+  const isEventSelected = isEventSport(selectedSport);
 
   return (
     <div className="mb-6 animate-fadeIn">
@@ -25,6 +27,18 @@ const SportSelection = ({ sports, selectedSport, handleSportChange }) => {
           );
         })}
       </div>
+      {isEventSelected && (
+        <label className="form-control mt-4">
+          <span className="label-text font-semibold">Which event?</span>
+          <input
+            type="text"
+            className="input input-bordered w-full"
+            value={eventName}
+            onChange={(event) => setEventName(event.target.value)}
+            placeholder="Example: Birthday match, school tournament"
+          />
+        </label>
+      )}
     </div>
   );
 };

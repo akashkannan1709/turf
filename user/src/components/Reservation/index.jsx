@@ -34,7 +34,9 @@ const Reservation = () => {
   const { turfs } = useTurfData();
   const turf = turfs?.find((t) => t._id === id);
   const [selectedSport, setSelectedSport] = useState("");
+  const [eventName, setEventName] = useState("");
   const [isPrivacyPolicyOpen, setIsPrivacyPolicyOpen] = useState(false);
+  const isEventSelected = selectedSport?.trim().toLowerCase().includes("event");
 
   if (loading) return <ReservationSkeleton />;
 
@@ -65,12 +67,18 @@ const Reservation = () => {
               pricePerHour={pricePerHour}
               pricing={timeSlots.pricing}
               selectedSport={selectedSport}
+              eventName={eventName}
             />
           )}
           <SportSelection
             sports={turf?.sportTypes || []}
             selectedSport={selectedSport}
-            handleSportChange={setSelectedSport}
+            handleSportChange={(sport) => {
+              setSelectedSport(sport);
+              if (!sport?.trim().toLowerCase().includes("event")) setEventName("");
+            }}
+            eventName={eventName}
+            setEventName={setEventName}
           />
           <div className="mt-6 rounded-lg border border-base-300 bg-base-200 p-4">
             <button
@@ -194,9 +202,10 @@ const Reservation = () => {
                 !selectedEndTime ||
                 duration <= 0 ||
                 (turf?.sportTypes?.length > 0 && !selectedSport) ||
+                (isEventSelected && !eventName.trim()) ||
                 loading
               }
-              onClick={() => confirmReservation(selectedSport)}
+              onClick={() => confirmReservation(selectedSport, eventName)}
             >
               {loading ? (
                 <span className="absolute inset-0 flex items-center justify-center">

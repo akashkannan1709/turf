@@ -77,6 +77,7 @@ const OwnerBookings = () => {
         booking.userName.toLowerCase().includes(term) ||
         booking.turfName.toLowerCase().includes(term) ||
         (booking.bookingId && booking.bookingId.toLowerCase().includes(term)) ||
+        (booking.eventName && booking.eventName.toLowerCase().includes(term)) ||
         (booking.customerContact && booking.customerContact.toLowerCase().includes(term))
       );
     });
@@ -199,6 +200,7 @@ const OwnerBookings = () => {
                       {booking.status || "confirmed"}
                     </span>
                     {booking.sport && booking.sport !== "N/A" && <span className="badge badge-sm badge-info">{booking.sport}</span>}
+                    {booking.eventName && <span className="badge badge-sm badge-accent ml-1">{booking.eventName}</span>}
                   </div>
                 </div>
                 
@@ -248,7 +250,7 @@ const OwnerBookings = () => {
                 <th>Booking ID</th>
                 <th>User</th>
                 <th>Turf</th>
-                <th>Sport</th>
+                <th>Sport / Event</th>
                 <th>Date</th>
                 <th>Start Time</th>
                 <th>End Time</th>
@@ -277,6 +279,9 @@ const OwnerBookings = () => {
                   <td>{booking.turfName}</td>
                   <td>
                     {booking.sport && booking.sport !== "N/A" && <span className="badge badge-info badge-sm">{booking.sport}</span>}
+                    {booking.eventName && (
+                      <div className="mt-1 text-xs font-semibold text-base-content/70">{booking.eventName}</div>
+                    )}
                   </td>
                   <td>
                     <p className="font-medium text-sm">{format(new Date(booking.startTime), "dd MMM yyyy")}</p>

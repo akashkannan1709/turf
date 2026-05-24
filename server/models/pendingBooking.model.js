@@ -8,7 +8,8 @@ const pendingBookingSchema = new mongoose.Schema(
     startTime: { type: Date, required: true },
     endTime: { type: Date, required: true },
     selectedTurfDate: { type: String, required: true },
-    sport: { type: String, enum: ["cricket", "football", "volleyball"], default: "cricket" },
+    sport: { type: String, enum: ["cricket", "football", "volleyball", "event"], default: "cricket" },
+    eventName: { type: String, default: "" },
     totalPrice: { type: Number, required: true },
   },
   { timestamps: true }

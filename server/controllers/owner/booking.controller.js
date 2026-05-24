@@ -71,6 +71,7 @@ export const getOwnerBookings = async (req, res) => {
         bookingType: "Online",
         status: booking.status === "active" ? "confirmed" : booking.status,
         sport: booking.sport || "N/A",
+        eventName: booking.eventName || booking.timeSlot?.eventName || "",
         customerContact: booking.user?.phone || booking.user?.email || "N/A"
       }));
 
@@ -95,6 +96,7 @@ export const getOwnerBookings = async (req, res) => {
         ? (slot.paymentStatus === "paid" ? "confirmed" : "pending")
         : slot.status,
       sport: slot.sport || "cricket",
+      eventName: slot.eventName || "",
       paymentStatus: slot.paymentStatus || "pending",
       paymentMode: slot.paymentMode || "cash",
       customerContact: slot.customerContact || "N/A"
@@ -122,10 +124,12 @@ export const createManualBooking = async (req, res) => {
       customerContact,
       userId,
       sport = "cricket",
+      eventName = "",
       paymentStatus = "pending",
       paymentMode = "cash",
     } = req.body;
     const normalizedSport = String(sport).toLowerCase();
+    const normalizedEventName = normalizedSport === "event" ? String(eventName).trim() : "";
     const normalizedPaymentStatus = String(paymentStatus).toLowerCase();
     const normalizedPaymentMode = String(paymentMode).toLowerCase();
 
@@ -165,6 +169,10 @@ export const createManualBooking = async (req, res) => {
       return res.status(400).json({ message: "Invalid payment details" });
     }
 
+    if (normalizedSport === "event" && !normalizedEventName) {
+      return res.status(400).json({ message: "Event name is required" });
+    }
+
     // Check for conflicting slots (both online and offline) - exclude cancelled
     const conflictSlot = await TimeSlot.findOne({
       turf: turfId,
@@ -190,6 +198,7 @@ export const createManualBooking = async (req, res) => {
           conflictSlot.customerName = customerName;
           conflictSlot.customerContact = customerContact;
           conflictSlot.sport = normalizedSport;
+          conflictSlot.eventName = normalizedEventName;
           conflictSlot.paymentStatus = normalizedPaymentStatus;
           conflictSlot.paymentMode = normalizedPaymentMode;
           conflictSlot.totalPrice = calculatePrice(startDateTime, endDateTime, turf.pricing);
@@ -201,6 +210,7 @@ export const createManualBooking = async (req, res) => {
             turf: turfId,
             timeSlot: conflictSlot._id,
             sport: normalizedSport,
+            eventName: normalizedEventName,
             totalPrice: conflictSlot.totalPrice,
             payment: {},
             paymentStatus: normalizedPaymentStatus,
@@ -231,6 +241,7 @@ export const createManualBooking = async (req, res) => {
       customerName,
       customerContact,
       sport: normalizedSport,
+      eventName: normalizedEventName,
       paymentStatus: normalizedPaymentStatus,
       paymentMode: normalizedPaymentMode,
       totalPrice: calculatePrice(startDateTime, endDateTime, turf.pricing),
@@ -244,6 +255,7 @@ export const createManualBooking = async (req, res) => {
         turf: turfId,
         timeSlot: manualBooking._id,
         sport: normalizedSport,
+        eventName: normalizedEventName,
         totalPrice: manualBooking.totalPrice,
         qrCode: "",
         payment: {},
@@ -304,6 +316,7 @@ export const getManualBookings = async (req, res) => {
       endTime: slot.endTime,
       duration: (slot.endTime - slot.startTime) / 3600000,
       sport: slot.sport || "cricket",
+      eventName: slot.eventName || "",
       paymentStatus: slot.paymentStatus || "pending",
       paymentMode: slot.paymentMode || "cash",
     }));
@@ -397,6 +410,7 @@ export const getCancelledBookings = async (req, res) => {
         bookingType: "Online",
         status: booking.status,
         sport: booking.sport || "N/A",
+        eventName: booking.eventName || booking.timeSlot?.eventName || "",
         customerContact: booking.user?.phone || booking.user?.email || "N/A",
         refunded: booking.refunded || false
       }));
@@ -420,6 +434,7 @@ export const getCancelledBookings = async (req, res) => {
       bookingType: "Manual",
       status: slot.status,
       sport: slot.sport || "cricket",
+      eventName: slot.eventName || "",
       paymentStatus: slot.paymentStatus || "pending",
       paymentMode: slot.paymentMode || "cash",
       customerContact: slot.customerContact || "N/A",

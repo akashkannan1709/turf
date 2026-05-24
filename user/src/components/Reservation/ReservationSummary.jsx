@@ -10,6 +10,7 @@ const ReservationSummary = ({
   pricePerHour,
   pricing,
   selectedSport,
+  eventName,
 }) => {
   const sportLabel =
     selectedSport?.toLowerCase() === "tennis" ? "Volleyball" : selectedSport;
@@ -56,6 +57,9 @@ const ReservationSummary = ({
       <p>Date: {format(selectedDate, "dd-MM-yyyy")}</p>
       {sportLabel && (
         <p>Sport: {sportLabel}</p>
+      )}
+      {sportLabel?.trim().toLowerCase().includes("event") && eventName?.trim() && (
+        <p>Event: {eventName.trim()}</p>
       )}
       <p>
         Time: {selectedStartTime} to {selectedEndTime}

@@ -203,6 +203,7 @@ const CancelledBookings = () => {
                         {booking.bookingType}
                       </span>
                       {booking.sport && booking.sport !== "N/A" && <span className="badge badge-info badge-outline text-xs">{booking.sport}</span>}
+                      {booking.eventName && <span className="badge badge-accent badge-outline text-xs">{booking.eventName}</span>}
                     </div>
 
                     <div className="flex justify-between items-center">
@@ -246,7 +247,7 @@ const CancelledBookings = () => {
                     <th>Booking ID</th>
                     <th>User</th>
                     <th>Turf</th>
-                      <th>Sport</th>
+                      <th>Sport / Event</th>
                     <th>Date</th>
                     <th>Start Time</th>
                     <th>End Time</th>
@@ -275,6 +276,9 @@ const CancelledBookings = () => {
                       <td>{booking.turfName}</td>
                         <td>
                           {booking.sport && booking.sport !== "N/A" && <span className="badge badge-info badge-sm">{booking.sport}</span>}
+                          {booking.eventName && (
+                            <div className="mt-1 text-xs font-semibold text-base-content/70">{booking.eventName}</div>
+                          )}
                         </td>
                       <td>
                         <p className="font-medium text-sm">

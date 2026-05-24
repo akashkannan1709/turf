@@ -7,6 +7,7 @@ const loadRazorpayScript = () => {
   return new Promise((resolve) => {
     const script = document.createElement("script");
     script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.crossOrigin = "anonymous";
     script.onload = () => resolve(true);
     script.onerror = () => resolve(false);
     document.body.appendChild(script);
@@ -29,8 +30,16 @@ export const handlePayment = async (order,user) => {
         return;
       }
 
+    const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
+    if (!razorpayKey) {
+      const error = new Error("Razorpay key is missing. Set VITE_RAZORPAY_KEY_ID in your environment.");
+      console.error(error);
+      reject(error);
+      return;
+    }
+
     const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      key: razorpayKey,
       amount: order.amount,
       currency: order.currency,
       order_id: order.id, // Make sure this is included
@@ -38,9 +47,9 @@ export const handlePayment = async (order,user) => {
       description: "Book a spot for your next adventure",
 
       handler: function (response) {
-         if (response.error) {
-          toast.error(response.error.message);
-          reject(response.error);
+        if (response.error) {
+          toast.error(response.error.message || "Payment failed");
+          reject(new Error(response.error.message || "Payment failed"));
         } else {
           resolve(response);
         }
@@ -48,7 +57,7 @@ export const handlePayment = async (order,user) => {
       prefill: {
         name: user.name,
         email: user.email,
-        contact: "",
+        contact: user.phone || "",
       },
       modal: {
         ondismiss: function () {
@@ -58,6 +67,12 @@ export const handlePayment = async (order,user) => {
     };
 
     const rzp1 = new window.Razorpay(options);
+    rzp1.on("payment.failed", function (failure) {
+      const message =
+        failure?.error?.description || failure?.error?.reason || "Payment failed";
+      toast.error(message);
+      reject(new Error(message));
+    });
     rzp1.open();
     });
   });
