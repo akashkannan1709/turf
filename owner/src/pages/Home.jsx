@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
-
 import { Carousel, Footer } from "@components/common";
-
 import banner1 from "/banner-1.png";
 import banner2 from "/banner-2.jpeg";
 import banner3 from "/banner-3.jpeg";
