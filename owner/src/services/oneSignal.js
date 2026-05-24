@@ -9,11 +9,11 @@ const ONE_SIGNAL_HOSTS = [
   "::1",
 ];
 
-let initPromise = null;
-let latestMedianOneSignalInfo = hasWindow() ? window.__medianOneSignalInfo : null;
-
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const hasWindow = () => typeof window !== "undefined";
+
+let initPromise = null;
+let latestMedianOneSignalInfo = hasWindow() ? window.__medianOneSignalInfo : null;
 
 if (hasWindow()) {
   const previousMedianCallback = window.median_onesignal_info;
