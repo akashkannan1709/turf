@@ -46,8 +46,14 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
         return;
       }
 
-      await axiosInstance.post("/api/owner/notifications/player-id", { playerId });
-      toast.success("Notifications enabled");
+      const response = await axiosInstance.post("/api/owner/notifications/player-id", { playerId });
+
+      if (response.data?.notificationConfigured === false) {
+        toast.error("Bell saved, but backend OneSignal keys are missing");
+        return;
+      }
+
+      toast.success("Notifications enabled. Test notification sent.");
     } catch (error) {
       console.error("Unable to enable notifications:", error);
       toast.error(error?.message || "Unable to enable notifications");
@@ -72,7 +78,7 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
         </Link>
       </div>
       <div className="navbar-end">
-        {["admin", "owner"].includes(role) && (
+        {["admin", "owner", "reception"].includes(role) && (
           <button
             className="btn btn-ghost btn-circle"
             onClick={handleEnableNotifications}

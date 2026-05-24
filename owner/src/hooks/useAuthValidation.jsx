@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { login, logout } from "@redux/slices/authSlice";
 import axiosInstance from "./useAxiosInstance";
-import { getAuthState, clearAuthState, saveAuthState } from "@utils/authStorage";
+import { getAuthState, getNativeAuthState, clearAuthState, saveAuthState } from "@utils/authStorage";
 
 const decodeJwtPayload = (token) => {
   try {
@@ -24,6 +24,37 @@ const decodeJwtPayload = (token) => {
 export const useAuthValidation = () => {
   const dispatch = useDispatch();
   const { token, role, isAuthenticated } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const restoreNativeAuth = async () => {
+      if (isAuthenticated) return;
+      if (getAuthState()?.token) return;
+
+      const nativeAuth = await getNativeAuthState();
+      if (!isMounted || !nativeAuth?.token) return;
+
+      const decoded = decodeJwtPayload(nativeAuth.token);
+      const currentTime = Date.now() / 1000;
+
+      if (!decoded || (decoded.exp && decoded.exp < currentTime)) {
+        clearAuthState();
+        dispatch(logout());
+        return;
+      }
+
+      saveAuthState({ token: nativeAuth.token, role: nativeAuth.role });
+      dispatch(login({ token: nativeAuth.token, role: nativeAuth.role }));
+      axiosInstance.defaults.headers.common.Authorization = `Bearer ${nativeAuth.token}`;
+    };
+
+    restoreNativeAuth();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isAuthenticated, dispatch]);
 
   useEffect(() => {
     const persistedAuth = getAuthState();

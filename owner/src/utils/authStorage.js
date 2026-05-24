@@ -1,6 +1,13 @@
 const OWNER_AUTH_KEY = "owner_auth";
 const OWNER_AUTH_COOKIE = "owner_auth_backup";
+const OWNER_AUTH_NATIVE_KEY = "owner_auth_native";
 const AUTH_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+
+const getNativeStorage = () => {
+  if (typeof window === "undefined") return null;
+
+  return window.median?.storage?.app || window.gonative?.storage?.app || null;
+};
 
 const getCookieValue = (name) => {
   if (typeof document === "undefined") return null;
@@ -25,6 +32,47 @@ const clearAuthCookie = () => {
   document.cookie = `${OWNER_AUTH_COOKIE}=; max-age=0; path=/; SameSite=Lax`;
 };
 
+export const getNativeAuthState = async () => {
+  const storage = getNativeStorage();
+  if (!storage) return null;
+
+  try {
+    const result = await storage.get({ key: OWNER_AUTH_NATIVE_KEY });
+    const value = result?.data || result?.value;
+
+    if (!value) return null;
+    return typeof value === "string" ? JSON.parse(value) : value;
+  } catch (error) {
+    console.error("Failed to read owner auth state from native storage:", error);
+    return null;
+  }
+};
+
+const saveNativeAuthState = ({ token, role }) => {
+  const storage = getNativeStorage();
+  if (!storage) return;
+
+  try {
+    storage.set({
+      key: OWNER_AUTH_NATIVE_KEY,
+      value: JSON.stringify({ token, role }),
+    });
+  } catch (error) {
+    console.error("Failed to save owner auth state to native storage:", error);
+  }
+};
+
+export const clearNativeAuthState = () => {
+  const storage = getNativeStorage();
+  if (!storage) return;
+
+  try {
+    storage.delete({ key: OWNER_AUTH_NATIVE_KEY });
+  } catch (error) {
+    console.error("Failed to clear owner auth state from native storage:", error);
+  }
+};
+
 export const getAuthState = () => {
   if (typeof window === "undefined") return null;
 
@@ -47,6 +95,7 @@ export const saveAuthState = ({ token, role }) => {
     const authState = { token, role };
     window.localStorage.setItem(OWNER_AUTH_KEY, JSON.stringify(authState));
     saveAuthCookie(authState);
+    saveNativeAuthState(authState);
   } catch (error) {
     console.error("Failed to save owner auth state:", error);
   }
@@ -58,6 +107,7 @@ export const clearAuthState = () => {
   try {
     window.localStorage.removeItem(OWNER_AUTH_KEY);
     clearAuthCookie();
+    clearNativeAuthState();
   } catch (error) {
     console.error("Failed to clear owner auth state:", error);
   }

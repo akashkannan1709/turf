@@ -2,7 +2,7 @@ import axios from "axios";
 
 const sendNotification = async (playerId, title, message, data = {}) => {
   try {
-    await axios.post(
+    const response = await axios.post(
       "https://onesignal.com/api/v1/notifications",
       {
         app_id: process.env.ONESIGNAL_APP_ID,
@@ -20,8 +20,10 @@ const sendNotification = async (playerId, title, message, data = {}) => {
     );
 
     console.log("Notification sent");
+    return response.data;
   } catch (error) {
-    console.log(error.response?.data || error.message);
+    console.error("OneSignal notification failed:", error.response?.data || error.message);
+    throw error;
   }
 };
 

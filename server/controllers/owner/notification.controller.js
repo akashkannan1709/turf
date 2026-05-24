@@ -1,4 +1,5 @@
 import OneSignalPlayer from "../../models/oneSignalPlayer.model.js";
+import sendNotification from "../../utils/sendNotification.js";
 
 export const registerOneSignalPlayerId = async (req, res) => {
   try {
@@ -9,8 +10,8 @@ export const registerOneSignalPlayerId = async (req, res) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    if (!["admin", "owner"].includes(actor.role)) {
-      return res.status(403).json({ message: "Only admin and owner can receive notifications" });
+    if (!["admin", "owner", "reception"].includes(actor.role)) {
+      return res.status(403).json({ message: "Only admin, owner, and reception can receive notifications" });
     }
 
     if (!playerId || typeof playerId !== "string") {
@@ -27,7 +28,37 @@ export const registerOneSignalPlayerId = async (req, res) => {
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
 
-    return res.status(200).json({ success: true, message: "OneSignal player ID saved" });
+    const notificationConfigured = Boolean(process.env.ONESIGNAL_APP_ID && process.env.ONESIGNAL_REST_API_KEY);
+
+    if (!notificationConfigured) {
+      return res.status(200).json({
+        success: true,
+        notificationConfigured: false,
+        message: "OneSignal player ID saved, but server notification keys are missing",
+      });
+    }
+
+    try {
+      await sendNotification(
+        playerId,
+        "Notifications enabled",
+        "You will receive booking alerts in this app.",
+        { type: "notification_test" }
+      );
+    } catch (notificationError) {
+      return res.status(502).json({
+        success: false,
+        notificationConfigured: true,
+        message: "Player ID saved, but OneSignal test notification failed",
+        details: notificationError.response?.data || notificationError.message,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      notificationConfigured: true,
+      message: "OneSignal player ID saved and test notification sent",
+    });
   } catch (error) {
     console.error("Error saving OneSignal player ID:", error);
     return res.status(500).json({ message: "Error saving OneSignal player ID" });

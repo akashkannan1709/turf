@@ -18,6 +18,7 @@ export const notifyBookingCreated = async ({ booking, turf, timeSlot, userName, 
   const recipients = await OneSignalPlayer.find({
     $or: [
       { role: "admin" },
+      { role: "reception" },
       ...(ownerId ? [{ role: "owner", actorId: ownerId }] : []),
     ],
   }).lean();

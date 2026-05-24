@@ -7,7 +7,7 @@ const OneSignalRegistrar = () => {
   const { isAuthenticated, role } = useSelector((state) => state?.auth || {});
 
   useEffect(() => {
-    if (!isAuthenticated || !["admin", "owner"].includes(role)) return;
+    if (!isAuthenticated || !["admin", "owner", "reception"].includes(role)) return;
     if (!isMedianApp() && !isOneSignalAllowedHost()) return;
 
     let isMounted = true;
