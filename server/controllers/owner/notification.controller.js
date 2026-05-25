@@ -46,9 +46,15 @@ export const registerOneSignalPlayerId = async (req, res) => {
         { type: "notification_test" }
       );
     } catch (notificationError) {
-      return res.status(502).json({
-        success: false,
+      console.error(
+        "OneSignal test notification failed after saving player ID:",
+        notificationError.response?.data || notificationError.message
+      );
+
+      return res.status(200).json({
+        success: true,
         notificationConfigured: true,
+        testNotificationSent: false,
         message: "Player ID saved, but OneSignal test notification failed",
         details: notificationError.response?.data || notificationError.message,
       });
@@ -57,6 +63,7 @@ export const registerOneSignalPlayerId = async (req, res) => {
     return res.status(200).json({
       success: true,
       notificationConfigured: true,
+      testNotificationSent: true,
       message: "OneSignal player ID saved and test notification sent",
     });
   } catch (error) {

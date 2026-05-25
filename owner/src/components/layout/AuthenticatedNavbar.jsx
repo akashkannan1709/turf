@@ -53,10 +53,16 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
         return;
       }
 
+      if (response.data?.testNotificationSent === false) {
+        toast.success("Notifications enabled.");
+        toast.error("Test notification failed. New booking alerts will still be attempted.");
+        return;
+      }
+
       toast.success("Notifications enabled. Test notification sent.");
     } catch (error) {
       console.error("Unable to enable notifications:", error);
-      toast.error(error?.message || "Unable to enable notifications");
+      toast.error(error?.response?.data?.message || error?.message || "Unable to enable notifications");
     } finally {
       setSavingNotification(false);
     }
