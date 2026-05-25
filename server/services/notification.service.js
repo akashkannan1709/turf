@@ -23,8 +23,20 @@ export const notifyBookingCreated = async ({ booking, turf, timeSlot, userName, 
     ],
   }).lean();
 
-  const playerIds = [...new Set(recipients.map((recipient) => recipient.playerId).filter(Boolean))];
-  if (!playerIds.length) return;
+  const recipientTargets = [
+    ...new Map(
+      recipients
+        .filter((recipient) => recipient.playerId)
+        .map((recipient) => [
+          recipient.playerId,
+          {
+            playerId: recipient.playerId,
+            playerIdType: recipient.playerIdType || "subscription",
+          },
+        ])
+    ).values(),
+  ];
+  if (!recipientTargets.length) return;
 
   const title = "New slot booked";
   const eventDetail = booking?.eventName ? ` for ${booking.eventName}` : "";
@@ -37,5 +49,9 @@ export const notifyBookingCreated = async ({ booking, turf, timeSlot, userName, 
     turfId: String(turf?._id || ""),
   };
 
-  await Promise.all(playerIds.map((playerId) => sendNotification(playerId, title, body, data)));
+  await Promise.all(
+    recipientTargets.map((recipient) =>
+      sendNotification(recipient.playerId, title, body, data, { playerIdType: recipient.playerIdType })
+    )
+  );
 };

@@ -26,7 +26,7 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
     try {
       setSavingNotification(true);
       const notificationStatus = await getOneSignalStatus({ retries: 16, delay: 750 });
-      const { playerId, mode, optedOut, hasBridge } = notificationStatus;
+      const { playerId, playerIdType, mode, optedOut, hasBridge } = notificationStatus;
 
       if (!playerId) {
         if (mode === "median") {
@@ -46,7 +46,10 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
         return;
       }
 
-      const response = await axiosInstance.post("/api/owner/notifications/player-id", { playerId });
+      const response = await axiosInstance.post("/api/owner/notifications/player-id", {
+        playerId,
+        playerIdType,
+      });
 
       if (response.data?.notificationConfigured === false) {
         toast.error("Bell saved, but backend OneSignal keys are missing");

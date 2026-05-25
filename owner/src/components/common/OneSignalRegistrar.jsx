@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import axiosInstance from "../../hooks/useAxiosInstance";
-import { getOneSignalPlayerId, initOneSignal, isMedianApp, isMedianOneSignalAvailable, isOneSignalAllowedHost } from "../../services/oneSignal";
+import { getOneSignalStatus, initOneSignal, isMedianApp, isMedianOneSignalAvailable, isOneSignalAllowedHost } from "../../services/oneSignal";
 
 const OneSignalRegistrar = () => {
   const { isAuthenticated, role } = useSelector((state) => state?.auth || {});
@@ -12,20 +12,22 @@ const OneSignalRegistrar = () => {
 
     let isMounted = true;
 
-    const savePlayerId = async (playerId) => {
+    const savePlayerId = async (status) => {
+      const playerId = typeof status === "string" ? status : status?.playerId;
+      const playerIdType = typeof status === "string" ? "subscription" : status?.playerIdType;
       if (!playerId || !isMounted) return;
-      await axiosInstance.post("/api/owner/notifications/player-id", { playerId });
+      await axiosInstance.post("/api/owner/notifications/player-id", { playerId, playerIdType });
     };
 
     const setupOneSignal = async () => {
       try {
         await initOneSignal();
-        await savePlayerId(await getOneSignalPlayerId());
+        await savePlayerId(await getOneSignalStatus());
 
         if (!isMedianOneSignalAvailable()) {
           const { default: OneSignal } = await import("react-onesignal");
           OneSignal.User.PushSubscription.addEventListener("change", (event) => {
-            savePlayerId(event.current?.id);
+            savePlayerId({ playerId: event.current?.id, playerIdType: "subscription" });
           });
         }
       } catch (error) {

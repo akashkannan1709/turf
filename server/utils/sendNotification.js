@@ -1,12 +1,20 @@
 import axios from "axios";
 
-const sendNotification = async (playerId, title, message, data = {}) => {
+const getRecipientPayload = (playerId, playerIdType = "subscription") => {
+  if (playerIdType === "player") {
+    return { include_player_ids: [playerId] };
+  }
+
+  return { include_subscription_ids: [playerId] };
+};
+
+const sendNotification = async (playerId, title, message, data = {}, options = {}) => {
   try {
     const response = await axios.post(
       "https://onesignal.com/api/v1/notifications",
       {
         app_id: process.env.ONESIGNAL_APP_ID,
-        include_subscription_ids: [playerId],
+        ...getRecipientPayload(playerId, options.playerIdType),
         headings: { en: title },
         contents: { en: message },
         data,

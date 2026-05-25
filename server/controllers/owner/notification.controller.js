@@ -5,6 +5,7 @@ export const registerOneSignalPlayerId = async (req, res) => {
   try {
     const actor = req.owner || req.admin;
     const playerId = req.body?.playerId;
+    const playerIdType = req.body?.playerIdType === "player" ? "player" : "subscription";
 
     if (!actor?.id || !actor?.role) {
       return res.status(401).json({ message: "Unauthorized" });
@@ -22,6 +23,7 @@ export const registerOneSignalPlayerId = async (req, res) => {
       { playerId },
       {
         playerId,
+        playerIdType,
         actorId: String(actor.id),
         role: actor.role,
       },
@@ -43,7 +45,8 @@ export const registerOneSignalPlayerId = async (req, res) => {
         playerId,
         "Notifications enabled",
         "You will receive booking alerts in this app.",
-        { type: "notification_test" }
+        { type: "notification_test" },
+        { playerIdType }
       );
     } catch (notificationError) {
       console.error(

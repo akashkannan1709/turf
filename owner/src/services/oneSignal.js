@@ -91,23 +91,29 @@ const getMedianOneSignalInfo = async () => {
   return saveLatestMedianInfo(latestMedianOneSignalInfo || window.__medianOneSignalInfo);
 };
 
-const getMedianPlayerId = (oneSignalInfo) => {
+const getMedianPushTarget = (oneSignalInfo) => {
   const subscription = oneSignalInfo?.subscription || oneSignalInfo?.pushSubscription || {};
 
-  return (
+  const subscriptionId =
     subscription?.id ||
     subscription?.subscriptionId ||
-    subscription?.token ||
-    subscription?.playerId ||
-    oneSignalInfo?.oneSignalId ||
-    oneSignalInfo?.oneSignalUserId ||
-    oneSignalInfo?.userId ||
-    oneSignalInfo?.externalUserId ||
     oneSignalInfo?.subscriptionId ||
-    oneSignalInfo?.pushSubscriptionId ||
-    oneSignalInfo?.playerId ||
-    null
-  );
+    oneSignalInfo?.pushSubscriptionId;
+
+  if (subscriptionId) {
+    return { playerId: subscriptionId, playerIdType: "subscription" };
+  }
+
+  const legacyPlayerId =
+    subscription?.playerId ||
+    oneSignalInfo?.oneSignalUserId ||
+    oneSignalInfo?.playerId;
+
+  if (legacyPlayerId) {
+    return { playerId: legacyPlayerId, playerIdType: "player" };
+  }
+
+  return { playerId: null, playerIdType: "subscription" };
 };
 
 const isMedianOptedOut = (oneSignalInfo) => {
@@ -128,10 +134,10 @@ export const getOneSignalStatus = async ({ retries = 10, delay = 500 } = {}) => 
   if (isMedianApp()) {
     for (let attempt = 0; attempt <= retries; attempt += 1) {
       const oneSignalInfo = await getMedianOneSignalInfo();
-      const playerId = getMedianPlayerId(oneSignalInfo);
+      const { playerId, playerIdType } = getMedianPushTarget(oneSignalInfo);
 
       if (playerId) {
-        return { playerId, mode: "median", optedOut: isMedianOptedOut(oneSignalInfo) };
+        return { playerId, playerIdType, mode: "median", optedOut: isMedianOptedOut(oneSignalInfo) };
       }
 
       await wait(delay);
@@ -149,7 +155,7 @@ export const getOneSignalStatus = async ({ retries = 10, delay = 500 } = {}) => 
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     const playerId = OneSignal.User?.PushSubscription?.id;
-    if (playerId) return { playerId, mode: "web", optedOut: false };
+    if (playerId) return { playerId, playerIdType: "subscription", mode: "web", optedOut: false };
 
     await OneSignal.User.PushSubscription.optIn();
     await wait(delay);
