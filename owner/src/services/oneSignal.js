@@ -91,6 +91,20 @@ const getMedianOneSignalInfo = async () => {
   return saveLatestMedianInfo(latestMedianOneSignalInfo || window.__medianOneSignalInfo);
 };
 
+const requestMedianPushRegistration = async () => {
+  if (!hasWindow()) return;
+
+  const median = window.median || window.gonative;
+
+  try {
+    if (typeof median?.onesignal?.register === "function") {
+      await median.onesignal.register();
+    }
+  } catch (error) {
+    console.error("Median OneSignal registration request failed:", error);
+  }
+};
+
 const getMedianPushTarget = (oneSignalInfo) => {
   const subscription = oneSignalInfo?.subscription || oneSignalInfo?.pushSubscription || {};
 
@@ -132,6 +146,8 @@ export const isMedianOneSignalAvailable = () => {
 
 export const getOneSignalStatus = async ({ retries = 10, delay = 500 } = {}) => {
   if (isMedianApp()) {
+    await requestMedianPushRegistration();
+
     for (let attempt = 0; attempt <= retries; attempt += 1) {
       const oneSignalInfo = await getMedianOneSignalInfo();
       const { playerId, playerIdType } = getMedianPushTarget(oneSignalInfo);
