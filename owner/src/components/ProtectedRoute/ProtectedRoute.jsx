@@ -6,6 +6,29 @@ import { login } from "@redux/slices/authSlice";
 import axiosInstance from "../../hooks/useAxiosInstance";
 import { getAuthState, getNativeAuthState, saveAuthState } from "@utils/authStorage";
 
+const decodeJwtPayload = (token) => {
+  try {
+    const payload = token.split(".")[1];
+    const decoded = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(
+      decodeURIComponent(
+        decoded
+          .split("")
+          .map((c) => `%${("00" + c.charCodeAt(0).toString(16)).slice(-2)}`)
+          .join("")
+      )
+    );
+  } catch {
+    return null;
+  }
+};
+
+const isExpiredToken = (token) => {
+  const decoded = decodeJwtPayload(token);
+  const currentTime = Date.now() / 1000;
+  return !decoded || (decoded.exp && decoded.exp < currentTime);
+};
+
 export default function ProtectedRoute({ children, requiredRole }) {
   const { isAuthenticated, role } = useSelector((state) => state?.auth);
   const location = useLocation();
@@ -25,7 +48,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
 
       if (!isMounted) return;
 
-      if (storedAuth?.token) {
+      if (storedAuth?.token && !isExpiredToken(storedAuth.token)) {
         saveAuthState({ token: storedAuth.token, role: storedAuth.role });
         axiosInstance.defaults.headers.common.Authorization = `Bearer ${storedAuth.token}`;
         dispatch(login({ token: storedAuth.token, role: storedAuth.role }));

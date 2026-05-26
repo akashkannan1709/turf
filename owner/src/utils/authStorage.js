@@ -2,11 +2,25 @@ const OWNER_AUTH_KEY = "owner_auth";
 const OWNER_AUTH_COOKIE = "owner_auth_backup";
 const OWNER_AUTH_NATIVE_KEY = "owner_auth_native";
 const AUTH_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+const NATIVE_STORAGE_RETRY_COUNT = 20;
+const NATIVE_STORAGE_RETRY_DELAY_MS = 250;
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const getNativeStorage = () => {
   if (typeof window === "undefined") return null;
 
   return window.median?.storage?.app || window.gonative?.storage?.app || null;
+};
+
+const waitForNativeStorage = async () => {
+  for (let attempt = 0; attempt <= NATIVE_STORAGE_RETRY_COUNT; attempt += 1) {
+    const storage = getNativeStorage();
+    if (storage) return storage;
+    await wait(NATIVE_STORAGE_RETRY_DELAY_MS);
+  }
+
+  return null;
 };
 
 const getCookieValue = (name) => {
@@ -33,7 +47,7 @@ const clearAuthCookie = () => {
 };
 
 export const getNativeAuthState = async () => {
-  const storage = getNativeStorage();
+  const storage = await waitForNativeStorage();
   if (!storage) return null;
 
   try {
@@ -48,12 +62,12 @@ export const getNativeAuthState = async () => {
   }
 };
 
-const saveNativeAuthState = ({ token, role }) => {
-  const storage = getNativeStorage();
+const saveNativeAuthState = async ({ token, role }) => {
+  const storage = await waitForNativeStorage();
   if (!storage) return;
 
   try {
-    storage.set({
+    await storage.set({
       key: OWNER_AUTH_NATIVE_KEY,
       value: JSON.stringify({ token, role }),
     });
@@ -96,6 +110,19 @@ export const saveAuthState = ({ token, role }) => {
     window.localStorage.setItem(OWNER_AUTH_KEY, JSON.stringify(authState));
     saveAuthCookie(authState);
     saveNativeAuthState(authState);
+  } catch (error) {
+    console.error("Failed to save owner auth state:", error);
+  }
+};
+
+export const saveAuthStateAsync = async ({ token, role }) => {
+  if (typeof window === "undefined") return;
+
+  try {
+    const authState = { token, role };
+    window.localStorage.setItem(OWNER_AUTH_KEY, JSON.stringify(authState));
+    saveAuthCookie(authState);
+    await saveNativeAuthState(authState);
   } catch (error) {
     console.error("Failed to save owner auth state:", error);
   }
