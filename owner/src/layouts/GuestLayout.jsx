@@ -1,7 +1,15 @@
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import PublicNavbar from "../components/layout/GuestNavbar";
+import { getAuthState } from "@utils/authStorage";
 
 const PublicLayout = () => {
+  const storedAuth = getAuthState();
+
+  if (storedAuth?.token) {
+    const path = storedAuth.role === "admin" || storedAuth.role === "reception" ? "/admin" : "/owner";
+    return <Navigate to={path} replace />;
+  }
+
   return (
     <div className="flex flex-col min-h-screen ">
       <PublicNavbar />

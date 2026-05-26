@@ -21,6 +21,13 @@ const decodeJwtPayload = (token) => {
   }
 };
 
+const isExpiredToken = (token) => {
+  const decoded = decodeJwtPayload(token);
+  const currentTime = Date.now() / 1000;
+
+  return Boolean(decoded?.exp && decoded.exp < currentTime);
+};
+
 export const useAuthValidation = () => {
   const dispatch = useDispatch();
   const { token, role, isAuthenticated } = useSelector((state) => state.auth);
@@ -35,10 +42,7 @@ export const useAuthValidation = () => {
       const nativeAuth = await getNativeAuthState();
       if (!isMounted || !nativeAuth?.token) return;
 
-      const decoded = decodeJwtPayload(nativeAuth.token);
-      const currentTime = Date.now() / 1000;
-
-      if (!decoded || (decoded.exp && decoded.exp < currentTime)) {
+      if (isExpiredToken(nativeAuth.token)) {
         clearAuthState();
         dispatch(logout());
         return;
@@ -61,10 +65,7 @@ export const useAuthValidation = () => {
 
     if (!isAuthenticated && persistedAuth?.token) {
       try {
-        const decoded = decodeJwtPayload(persistedAuth.token);
-        const currentTime = Date.now() / 1000;
-
-        if (!decoded || (decoded.exp && decoded.exp < currentTime)) {
+        if (isExpiredToken(persistedAuth.token)) {
           clearAuthState();
           dispatch(logout());
           return;

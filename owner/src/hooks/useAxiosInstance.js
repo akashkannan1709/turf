@@ -11,15 +11,6 @@ axiosInstance.interceptors.request.use((config) => {
     const storedAuth = getAuthState();
     if (storedAuth?.token) {
       token = storedAuth.token;
-    } else {
-      const persistedUser = localStorage.getItem("persist:root");
-      if (persistedUser) {
-        const parsedUser = JSON.parse(persistedUser);
-        if (parsedUser.auth) {
-          const parsedAuth = JSON.parse(parsedUser.auth);
-          token = parsedAuth.token;
-        }
-      }
     }
   } catch (error) {
     console.error("Error parsing persisted owner auth data:", error);
@@ -27,6 +18,8 @@ axiosInstance.interceptors.request.use((config) => {
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    delete config.headers.Authorization;
   }
 
   return config;

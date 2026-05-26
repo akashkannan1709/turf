@@ -10,28 +10,32 @@ export default function ProtectedRoute({ children, requiredRole }) {
   const { isAuthenticated, role } = useSelector((state) => state?.auth);
   const location = useLocation();
   const dispatch = useDispatch();
-  const [checkingNativeAuth, setCheckingNativeAuth] = useState(!isAuthenticated);
+  const [storedAuth, setStoredAuth] = useState(() => getAuthState());
+  const [checkingAuth, setCheckingAuth] = useState(!isAuthenticated && !storedAuth?.token);
+  const effectiveIsAuthenticated = isAuthenticated || Boolean(storedAuth?.token);
+  const effectiveRole = role || storedAuth?.role;
 
   useEffect(() => {
     let isMounted = true;
 
     const restoreAuth = async () => {
       if (isAuthenticated) {
-        setCheckingNativeAuth(false);
+        setCheckingAuth(false);
         return;
       }
 
-      const storedAuth = getAuthState() || (await getNativeAuthState());
+      const restoredAuth = storedAuth || getAuthState() || (await getNativeAuthState());
 
       if (!isMounted) return;
 
-      if (storedAuth?.token) {
-        saveAuthState({ token: storedAuth.token, role: storedAuth.role });
-        axiosInstance.defaults.headers.common.Authorization = `Bearer ${storedAuth.token}`;
-        dispatch(login({ token: storedAuth.token, role: storedAuth.role }));
+      if (restoredAuth?.token) {
+        saveAuthState({ token: restoredAuth.token, role: restoredAuth.role });
+        axiosInstance.defaults.headers.common.Authorization = `Bearer ${restoredAuth.token}`;
+        setStoredAuth(restoredAuth);
+        dispatch(login({ token: restoredAuth.token, role: restoredAuth.role }));
       }
 
-      setCheckingNativeAuth(false);
+      setCheckingAuth(false);
     };
 
     restoreAuth();
@@ -39,17 +43,17 @@ export default function ProtectedRoute({ children, requiredRole }) {
     return () => {
       isMounted = false;
     };
-  }, [dispatch, isAuthenticated]);
+  }, [dispatch, isAuthenticated, storedAuth]);
 
-  if (checkingNativeAuth) {
+  if (checkingAuth) {
     return null;
   }
 
-  if (!isAuthenticated) {
+  if (!effectiveIsAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (requiredRole && ![].concat(requiredRole).includes(role)) {
+  if (requiredRole && ![].concat(requiredRole).includes(effectiveRole)) {
     return <Navigate to="/" replace />;
   }
 
