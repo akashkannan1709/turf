@@ -97,6 +97,10 @@ const requestMedianPushRegistration = async () => {
   const median = window.median || window.gonative;
 
   try {
+    if (typeof median?.onesignal?.userPrivacyConsent?.grant === "function") {
+      await median.onesignal.userPrivacyConsent.grant();
+    }
+
     if (typeof median?.onesignal?.register === "function") {
       await median.onesignal.register();
     }

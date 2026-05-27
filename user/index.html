@@ -9,6 +9,27 @@
     <link rel="prefetch" as="image" href="/banner-1.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>J4Turf</title>
+    <style>
+      .html-launch-splash {
+        width: 100vw;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        overflow: hidden;
+        background: #d9fbd0;
+      }
+
+      .html-launch-splash img {
+        display: block;
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        object-fit: cover;
+        object-position: center;
+      }
+    </style>
     <script>
       (function () {
         function applyMedianPaymentRules(attempt) {
@@ -43,7 +64,11 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="html-launch-splash" aria-label="J4 Arena Booking">
+        <img src="/onboarding/launch-splash.jpg" alt="J4 Arena Booking" />
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
