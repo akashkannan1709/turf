@@ -72,6 +72,13 @@ button {
     background: #d9fbd0;
   }
 
+  /* Hide splash screen on desktop (width >= 768px) */
+  @media (min-width: 768px) {
+    .launch-splash-screen {
+      display: none !important;
+    }
+  }
+
   .launch-splash-image {
     display: block;
     width: 100%;
@@ -101,6 +108,13 @@ button {
 
   .onboarding-stage {
     animation: onboarding-fade 320ms ease-out;
+  }
+
+  /* Hide onboarding on desktop (width >= 768px) */
+  @media (min-width: 768px) {
+    .onboarding-stage {
+      display: none !important;
+    }
   }
 
   .onboarding-screen {

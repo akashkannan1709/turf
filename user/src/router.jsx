@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import Root from "./layouts/Root";
 import Home from "./pages/Home";
+import AuthenticatedHome from "./pages/AuthenticatedHome";
 import Login from "./pages/auth/Login";
 import SignUp from "./pages/auth/SignUp";
 import Turf from "./components/turf/Turf";
@@ -19,7 +20,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "",
-        element: <Home />,
+        element: <AuthenticatedHome />,
       },
       {
         path: "login",
@@ -46,7 +47,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "",
-        element: <Home />,
+        element: <AuthenticatedHome />,
       },
       {
         path: "turfs",

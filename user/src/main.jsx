@@ -19,14 +19,14 @@ const AppWithAuthValidation = () => {
 };
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
+  <>
     <Provider store={store}>
       <OnboardingGate>
-        <PersistGate loading={<div className="min-h-screen bg-[#09b458]" />} persistor={persistor}>
+        <PersistGate loading={null} persistor={persistor}>
           <AppWithAuthValidation />
           <Toaster position="bottom-center" duration={500} />
         </PersistGate>
       </OnboardingGate>
     </Provider>
-  </React.StrictMode>
+  </>
 );
