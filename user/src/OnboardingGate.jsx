@@ -58,7 +58,7 @@ const OnboardingGate = ({ children }) => {
 
   if (stage === "splash") {
     return (
-      <div className="onboarding-stage">
+      <div className="onboarding-stage lg:hidden">
         <SplashScreen onContinue={() => setStage("intro")} />
       </div>
     );
@@ -66,7 +66,7 @@ const OnboardingGate = ({ children }) => {
 
   if (stage === "intro") {
     return (
-      <div className="onboarding-stage">
+      <div className="onboarding-stage lg:hidden">
         <IntroScreen
           onGetStarted={() => {
             safeStorage.setItem(ONBOARDING_COMPLETE_KEY, "true");

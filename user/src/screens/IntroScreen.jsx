@@ -3,7 +3,7 @@ import PrimaryButton from "../components/PrimaryButton";
 
 const IntroScreen = ({ onGetStarted }) => {
   return (
-    <div className="onboarding-screen bg-[#09b458]">
+    <div className="onboarding-screen bg-[#09b458] lg:hidden">
       <div className="onboarding-mobile-frame">
         <div className="onboarding-intro-hero flex items-center justify-center pb-2 pt-0">
           <div className="onboarding-intro-image-shell">

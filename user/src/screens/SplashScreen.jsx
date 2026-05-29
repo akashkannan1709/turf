@@ -3,7 +3,7 @@ import PrimaryButton from "../components/PrimaryButton";
 
 const SplashScreen = ({ onContinue }) => {
   return (
-    <div className="onboarding-screen bg-[#09b458]">
+    <div className="onboarding-screen bg-[#09b458] lg:hidden">
       <div className="onboarding-mobile-frame">
         <div className="onboarding-image-wrap onboarding-hero-panel">
           <img

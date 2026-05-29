@@ -10,6 +10,7 @@ import { Toaster } from 'react-hot-toast'
 import OnboardingGate from "./OnboardingGate"
 import { useAuthValidation } from './hooks/useAuthValidation'
 import { registerServiceWorker } from './utils/registerServiceWorker'
+import { ThemeProvider } from './context/ThemeContext'
 
 registerServiceWorker();
 
@@ -21,12 +22,14 @@ const AppWithAuthValidation = () => {
 ReactDOM.createRoot(document.getElementById("root")).render(
   <>
     <Provider store={store}>
-      <OnboardingGate>
-        <PersistGate loading={null} persistor={persistor}>
-          <AppWithAuthValidation />
-          <Toaster position="bottom-center" duration={500} />
-        </PersistGate>
-      </OnboardingGate>
+      <ThemeProvider>
+        <OnboardingGate>
+          <PersistGate loading={null} persistor={persistor}>
+            <AppWithAuthValidation />
+            <Toaster position="bottom-center" duration={500} />
+          </PersistGate>
+        </OnboardingGate>
+      </ThemeProvider>
     </Provider>
   </>
 );

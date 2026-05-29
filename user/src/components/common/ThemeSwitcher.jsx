@@ -1,24 +1,12 @@
-import { useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
 import { Moon, Sun } from "lucide-react";
-import { setTheme } from "../../redux/slices/themeSlice";
+import { useTheme } from "../../context/ThemeContext";
 
 const ThemeSwitcher = () => {
-  const theme = useSelector((state) => state.theme.current);
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    dispatch(setTheme(newTheme));
-  };
+  const { isDarkMode, toggleTheme } = useTheme();
 
   return (
     <button className="btn btn-ghost btn-circle" onClick={toggleTheme}>
-      {theme === "light" ? <Moon /> : <Sun />}
+      {isDarkMode ? <Sun /> : <Moon />}
     </button>
   );
 };

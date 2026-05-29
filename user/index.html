@@ -29,6 +29,12 @@
         object-fit: cover;
         object-position: center;
       }
+
+      @media (min-width: 1024px) {
+        .html-launch-splash {
+          display: none !important;
+        }
+      }
     </style>
     <script>
       (function () {
@@ -65,7 +71,7 @@
   </head>
   <body>
     <div id="root">
-      <div class="html-launch-splash" aria-label="J4 Arena Booking">
+      <div class="html-launch-splash lg:hidden" aria-label="J4 Arena Booking">
         <img src="/onboarding/launch-splash.jpg" alt="J4 Arena Booking" />
       </div>
     </div>

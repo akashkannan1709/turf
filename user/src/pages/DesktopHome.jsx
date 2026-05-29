@@ -1,6 +1,7 @@
-import React, { useState, useEffect, createContext, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { useTheme } from '../context/ThemeContext';
 import { 
   Zap, 
   ShieldCheck, 
@@ -21,8 +22,6 @@ import {
   Moon
 } from 'lucide-react';
 
-// --- Context ---
-const ThemeContext = createContext(true);
 
 // --- Design System Constants ---
 const theme = {
@@ -40,8 +39,7 @@ const theme = {
 
 // --- Reusable Components ---
 
-const GlassCard = ({ children, className = '', hoverEffect = false }) => {
-  const isDarkMode = useContext(ThemeContext);
+const GlassCard = ({ children, className = '', hoverEffect = false, isDarkMode }) => {
   return (
     <div className={`
       backdrop-blur-xl border 
@@ -55,8 +53,7 @@ const GlassCard = ({ children, className = '', hoverEffect = false }) => {
   );
 };
 
-const Button = ({ children, variant = 'primary', className = '', ...props }) => {
-  const isDarkMode = useContext(ThemeContext);
+const Button = ({ children, variant = 'primary', className = '', isDarkMode, ...props }) => {
   const baseStyle = "px-6 py-2.5 rounded-lg font-bold transition-all duration-300 flex items-center justify-center";
   const variants = {
     primary: "bg-[#2ae500] text-[#053900] hover:bg-[#39ff14] shadow-[0_0_15px_rgba(42,229,0,0.2)] hover:shadow-[0_0_20px_rgba(42,229,0,0.4)]",
@@ -76,7 +73,7 @@ const Button = ({ children, variant = 'primary', className = '', ...props }) => 
 export default function DesktopHome() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, toggleTheme } = useTheme();
   const isLoggedIn = useSelector((state) => state.auth?.isLoggedIn);
 
   useEffect(() => {
@@ -86,11 +83,10 @@ export default function DesktopHome() {
   }, []);
 
   return (
-    <ThemeContext.Provider value={isDarkMode}>
-      <div className={`min-h-screen font-sans overflow-x-hidden selection:bg-[#2ae500] selection:text-[#053900] transition-colors duration-500 ${isDarkMode ? 'bg-[#0B0C10] text-[#F8FAFC]' : 'bg-gray-50 text-gray-900'}`}>
+    <div className={`min-h-screen font-sans overflow-x-hidden selection:bg-[#2ae500] selection:text-[#053900] transition-colors duration-500 ${isDarkMode ? 'bg-[#0B0C10] text-[#F8FAFC]' : 'bg-gray-50 text-gray-900'}`}>
         
         {/* Navigation */}
-        <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? (isDarkMode ? 'bg-[#0B0C10]/80 backdrop-blur-md border-b border-[#334155]' : 'bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm') : 'bg-transparent'}`}>
+        <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? (isDarkMode ? 'bg-[#0B0C10]/90 backdrop-blur-md border-b border-[#334155]' : 'bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm') : 'bg-transparent'}`}>
           <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             
             {/* Logo */}
@@ -112,7 +108,7 @@ export default function DesktopHome() {
             {/* Auth Buttons */}
             <div className="hidden md:flex items-center gap-4">
               <button 
-                onClick={() => setIsDarkMode(!isDarkMode)} 
+                onClick={toggleTheme} 
                 className={`p-2 rounded-full transition-colors ${isDarkMode ? 'text-gray-300 hover:text-white bg-[#1E293B] hover:bg-[#334155]' : 'text-gray-600 hover:text-black bg-gray-200 hover:bg-gray-300'}`}
                 aria-label="Toggle Dark Mode"
               >
@@ -137,7 +133,7 @@ export default function DesktopHome() {
             {/* Mobile Menu Toggle */}
             <div className="md:hidden flex items-center gap-4">
               <button 
-                onClick={() => setIsDarkMode(!isDarkMode)} 
+                onClick={toggleTheme} 
                 className={`p-2 rounded-full transition-colors ${isDarkMode ? 'text-gray-300 hover:text-white bg-[#1E293B]' : 'text-gray-600 hover:text-black bg-gray-200'}`}
               >
                 {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
@@ -417,6 +413,5 @@ export default function DesktopHome() {
         </footer>
 
       </div>
-    </ThemeContext.Provider>
   );
 }

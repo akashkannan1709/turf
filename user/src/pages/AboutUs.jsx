@@ -1,6 +1,7 @@
-import React, { useState, createContext, useContext } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { useTheme } from '../context/ThemeContext';
 import { 
   ShieldCheck, 
   Target,
@@ -12,12 +13,8 @@ import {
   X
 } from 'lucide-react';
 
-// --- Context ---
-const ThemeContext = createContext(true);
-
 // --- Reusable Components ---
-const GlassCard = ({ children, className = '', hoverEffect = false }) => {
-  const isDarkMode = useContext(ThemeContext);
+const GlassCard = ({ children, className = '', hoverEffect = false, isDarkMode }) => {
   return (
     <div className={`
       backdrop-blur-xl border 
@@ -31,8 +28,7 @@ const GlassCard = ({ children, className = '', hoverEffect = false }) => {
   );
 };
 
-const Button = ({ children, variant = 'primary', className = '', ...props }) => {
-  const isDarkMode = useContext(ThemeContext);
+const Button = ({ children, variant = 'primary', className = '', isDarkMode, ...props }) => {
   const baseStyle = "px-6 py-2.5 rounded-lg font-bold transition-all duration-300 flex items-center justify-center";
   const variants = {
     primary: "bg-[#2ae500] text-[#053900] hover:bg-[#39ff14] shadow-[0_0_15px_rgba(42,229,0,0.2)] hover:shadow-[0_0_20px_rgba(42,229,0,0.4)]",
@@ -49,14 +45,12 @@ const Button = ({ children, variant = 'primary', className = '', ...props }) => 
 
 // --- About Us Page Component ---
 export default function AboutUs() {
-  // Theme state kept for component compatibility (defaults to dark mode)
-  const [isDarkMode, setIsDarkMode] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isDarkMode, toggleTheme } = useTheme();
   const isLoggedIn = useSelector((state) => state.auth?.isLoggedIn);
 
   return (
-    <ThemeContext.Provider value={isDarkMode}>
-      <div className={`min-h-screen font-sans overflow-x-hidden selection:bg-[#2ae500] selection:text-[#053900] transition-colors duration-500 ${isDarkMode ? 'bg-[#0B0C10] text-[#F8FAFC]' : 'bg-gray-50 text-gray-900'}`}>
+    <div className={`min-h-screen font-sans overflow-x-hidden selection:bg-[#2ae500] selection:text-[#053900] transition-colors duration-500 ${isDarkMode ? 'bg-[#0B0C10] text-[#F8FAFC]' : 'bg-gray-50 text-gray-900'}`}>
         
         {/* Navigation */}
         <nav className={`fixed top-0 w-full z-50 transition-all duration-300 bg-[#0B0C10]/90 backdrop-blur-md border-b ${isDarkMode ? 'border-[#334155]' : 'border-gray-200 shadow-sm'}`}>
@@ -81,7 +75,7 @@ export default function AboutUs() {
             {/* Auth Buttons */}
             <div className="hidden md:flex items-center gap-4">
               <button 
-                onClick={() => setIsDarkMode(!isDarkMode)} 
+                onClick={toggleTheme} 
                 className={`p-2 rounded-full transition-colors ${isDarkMode ? 'text-gray-300 hover:text-white bg-[#1E293B] hover:bg-[#334155]' : 'text-gray-600 hover:text-black bg-gray-200 hover:bg-gray-300'}`}
                 aria-label="Toggle Dark Mode"
               >
@@ -106,7 +100,7 @@ export default function AboutUs() {
             {/* Mobile Menu Toggle */}
             <div className="md:hidden flex items-center gap-4">
               <button 
-                onClick={() => setIsDarkMode(!isDarkMode)} 
+                onClick={toggleTheme} 
                 className={`p-2 rounded-full transition-colors ${isDarkMode ? 'text-gray-300 hover:text-white bg-[#1E293B]' : 'text-gray-600 hover:text-black bg-gray-200'}`}
               >
                 {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
@@ -386,6 +380,5 @@ export default function AboutUs() {
         </footer>
 
       </div>
-    </ThemeContext.Provider>
   );
 }
