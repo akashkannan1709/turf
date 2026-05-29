@@ -11,6 +11,7 @@ import Reservation from "./components/Reservation";
 import TurfBookingHistory from "./components/turf/TurfBookingHistory";
 import NotFound from "./components/common/NotFound";
 import Profile from "./pages/Profile";
+import AboutUs from "./pages/AboutUs";
 
 const router = createBrowserRouter([
   {
@@ -37,6 +38,10 @@ const router = createBrowserRouter([
       {
         path: "turf/:id",
         element: <TurfDetails />,
+      },
+      {
+        path: "about",
+        element: <AboutUs />,
       },
     ],
   },
@@ -73,6 +78,10 @@ const router = createBrowserRouter([
       {
         path: "profile",
         element: <Profile />,
+      },
+      {
+        path: "about",
+        element: <AboutUs />,
       }
     ],
   },

@@ -10,28 +10,47 @@ const LAUNCH_SPLASH_DURATION = 3000;
 const MOBILE_BREAKPOINT = 1024;
 
 const OnboardingGate = ({ children }) => {
-  // ABSOLUTE TOP: Desktop check before any hooks or state
-  if (window.innerWidth >= MOBILE_BREAKPOINT) {
-    return children;
-  }
-
-  // Only mobile: now safe to use hooks
+  const [isDesktop, setIsDesktop] = useState(() => {
+    if (typeof window !== "undefined") {
+      return window.innerWidth >= MOBILE_BREAKPOINT;
+    }
+    return true; // Default to desktop if window is undefined
+  });
+  
   const [stage, setStage] = useState("loading");
 
   useEffect(() => {
+    const checkDesktop = () => setIsDesktop(window.innerWidth >= MOBILE_BREAKPOINT);
+    window.addEventListener("resize", checkDesktop);
+    return () => window.removeEventListener("resize", checkDesktop);
+  }, []);
+
+  useEffect(() => {
+    if (isDesktop) return;
+
     const timer = setTimeout(() => {
       const isFirstTime = safeStorage.getItem(ONBOARDING_COMPLETE_KEY) !== "true";
       setStage(isFirstTime ? "splash" : "app");
     }, LAUNCH_SPLASH_DURATION);
+    
     return () => clearTimeout(timer);
-  }, []);
+  }, [isDesktop]);
 
   useEffect(() => {
+    if (isDesktop) {
+      document.body.style.overflow = "";
+      return;
+    }
+    
     document.body.style.overflow = stage === "app" ? "" : "hidden";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [stage]);
+  }, [stage, isDesktop]);
+
+  if (isDesktop) {
+    return children;
+  }
 
   if (stage === "loading") {
     return <LaunchSplashScreen />;

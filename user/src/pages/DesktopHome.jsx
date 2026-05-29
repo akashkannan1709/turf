@@ -103,8 +103,8 @@ export default function DesktopHome() {
 
             {/* Desktop Links */}
             <div className="hidden md:flex items-center gap-8 text-sm font-medium">
-              <a href="#" className="text-[#2ae500] border-b-2 border-[#2ae500] pb-1">Home</a>
-              <a href="#" className={`transition-colors ${isDarkMode ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'}`}>About Us</a>
+              <Link to={isLoggedIn ? "/auth" : "/"} className="text-[#2ae500] border-b-2 border-[#2ae500] pb-1">Home</Link>
+              <Link to={isLoggedIn ? "/auth/about" : "/about"} className={`transition-colors ${isDarkMode ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'}`}>About Us</Link>
               <a href="#" className={`transition-colors ${isDarkMode ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'}`}>Pricing</a>
               <a href="#" className={`transition-colors ${isDarkMode ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'}`}>Contact</a>
             </div>
@@ -151,8 +151,8 @@ export default function DesktopHome() {
           {/* Mobile Menu */}
           {mobileMenuOpen && (
             <div className={`md:hidden absolute top-20 left-0 w-full border-b p-4 flex flex-col gap-4 ${isDarkMode ? 'bg-[#1E293B] border-[#334155]' : 'bg-white border-gray-200 shadow-lg'}`}>
-               <a href="#" className="text-[#2ae500] font-medium">Home</a>
-               <a href="#" className={isDarkMode ? "text-gray-300" : "text-gray-600"}>About Us</a>
+               <Link to={isLoggedIn ? "/auth" : "/"} className="text-[#2ae500] font-medium">Home</Link>
+               <Link to={isLoggedIn ? "/auth/about" : "/about"} className={isDarkMode ? "text-gray-300" : "text-gray-600"}>About Us</Link>
                <a href="#" className={isDarkMode ? "text-gray-300" : "text-gray-600"}>Pricing</a>
                <a href="#" className={isDarkMode ? "text-gray-300" : "text-gray-600"}>Contact</a>
                <div className={`h-px my-2 ${isDarkMode ? 'bg-[#334155]' : 'bg-gray-200'}`}></div>
